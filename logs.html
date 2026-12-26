@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — 7-Day .ebbx Black-Box &amp; Reports</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>4. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link is-active" href="logs.html"><span>5. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>6. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>7. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Black-Box Logs and Reports">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">ZERO-CLOUD · AIRPLANE OK</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div style="flex-shrink: 0; padding: var(--space-3) var(--space-3) var(--space-2); border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: var(--space-2); background: var(--bg-app);">
+        <!-- 7D .ebbx Control -->
+        <section class="card card--compact">
+          <div class="toggle-row">
+            <div>
+              <div class="list-row__title">7-Day .ebbx Black-Box</div>
+              <div class="list-row__sub mono">14h 22m / 168h (8.5%) · AES-256-GCM</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chk-ebbx-rec" checked />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 8.5%; background: var(--led-amber);"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-export-jsonl" class="btn btn--secondary">Export JSONL</button>
+            <button type="button" id="btn-open-pdf" class="btn btn--cyan">PDF Report</button>
+          </div>
+        </section>
+
+        <!-- Event Timeline -->
+        <div class="section-header" style="margin-top: 2px;">
+          <h2 class="section-title">Event Timeline</h2>
+          <span class="mono" id="event-count" style="font-size: 10px; color: var(--text-muted);">15 events</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
+          <button type="button" class="pill pill--button is-active" style="width: 100%; border-radius: var(--radius-xs);" data-filter="all">All</button>
+          <button type="button" class="pill pill--button" style="width: 100%; border-radius: var(--radius-xs);" data-filter="sag">Sag</button>
+          <button type="button" class="pill pill--button" style="width: 100%; border-radius: var(--radius-xs);" data-filter="swap">Swap</button>
+          <button type="button" class="pill pill--button" style="width: 100%; border-radius: var(--radius-xs);" data-filter="nak">NAK</button>
+          <button type="button" class="pill pill--button" style="width: 100%; border-radius: var(--radius-xs);" data-filter="card">Card</button>
+        </div>
+      </div>
+
+      <div class="screen-scroll" style="padding-top: var(--space-2);">
+        <section class="list-group" id="event-timeline"></section>
+      </div>
+
+      <!-- PDF Install Report Preview Modal -->
+      <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
+        <div class="modal-sheet">
+          <div class="modal-sheet__head">
+            <h3 id="pdf-title" class="modal-sheet__title">PDF Install Report</h3>
+            <button type="button" id="btn-close-pdf" class="btn btn--sm btn--secondary">Close</button>
+          </div>
+          <div class="field">
+            <label for="rep-door-id" class="field__label">Door ID</label>
+            <input id="rep-door-id" class="input mono" type="text" value="DOOR-104B-WEST" />
+          </div>
+          <div class="field">
+            <label for="rep-photo" class="field__label">Site Photo Attachment (Local)</label>
+            <select id="rep-photo" class="select">
+              <option value="panel_wiring.jpg">panel_wiring.jpg (WG 6P + LOCK 2P)</option>
+              <option value="reader_mount.jpg">reader_mount.jpg (HID Signo 40)</option>
+              <option value="none">No Photo Attached</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rep-signoff" class="field__label">Tech Sign-Off</label>
+            <input id="rep-signoff" class="input" type="text" value="M. Vance — Lead Installer" />
+          </div>
+          <button type="button" id="btn-generate-pdf" class="btn btn--primary btn--full">Save &amp; Share Offline PDF</button>
+        </div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab is-active" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const EVENTS = [
+        { ts: '14:22:08.19', type: 'card', badge: 'CARD', cls: 'pill--cyan', title: 'WG 26-bit · 0x1A3F204', sub: 'FC 104 · CN 48291 · Parity PASS' },
+        { ts: '14:19:44.02', type: 'sag', badge: 'SAG', cls: 'pill--warn', title: 'PSU-Sag 9.40V (210 ms)', sub: 'V_lock LOCK+ / LOCK- during strike inrush' },
+        { ts: '14:12:10.55', type: 'nak', badge: 'NAK', cls: 'pill--warn', title: 'OSDP NAK 0x05 · PD 0x01', sub: 'Device Reset / Unexpected Sequence Number' },
+        { ts: '13:58:31.11', type: 'swap', badge: 'SWAP', cls: 'pill--fault', title: 'D0 / D1 Polarity Swapped', sub: 'Auto-Invert recovered FC 104 · CN 48291' },
+        { ts: '13:40:02.88', type: 'card', badge: 'CARD', cls: 'pill--ok', title: 'osdp_RAW · 0x1A3F204', sub: 'PD 0x00 · SC ON (AES-128) · RTT 2.1 ms' },
+        { ts: '13:28:15.40', type: 'sag', badge: 'SAG', cls: 'pill--warn', title: 'V_reader Dip 10.65V (85 ms)', sub: 'WG 6P +V rail brownout on dual-badge burst' },
+        { ts: '13:15:09.72', type: 'nak', badge: 'NAK', cls: 'pill--fault', title: 'OSDP NAK 0x01 · PD 0x00', sub: 'Message Check/CRC Error · Check 120Ω term' },
+        { ts: '12:54:47.18', type: 'card', badge: 'CARD', cls: 'pill--cyan', title: 'WG 34-bit · 0x0D9F4204', sub: 'FC 415 · CN 16900 · Parity PASS' },
+        { ts: '12:41:22.05', type: 'sag', badge: 'SAG', cls: 'pill--warn', title: 'V_pwr Aux Dip 11.10V (140 ms)', sub: 'PWR 2P Aux rail drop under maglock release' },
+        { ts: '12:26:03.91', type: 'nak', badge: 'NAK', cls: 'pill--warn', title: 'OSDP NAK 0x06 · PD 0x01', sub: 'Secure Channel Required on plaintext poll' },
+        { ts: '12:11:39.64', type: 'card', badge: 'CARD', cls: 'pill--ok', title: 'WG TX Emulate · FC 104 / CN 48291', sub: 'Open-Drain replay · 50/52 µs pulse OK' },
+        { ts: '11:52:18.33', type: 'swap', badge: 'SWAP', cls: 'pill--fault', title: 'D0 / D1 Swap Detected (Bench)', sub: 'Raw 0x25C0DFB · Auto-Invert applied' },
+        { ts: '11:37:50.12', type: 'sag', badge: 'SAG', cls: 'pill--warn', title: 'FACP 0V Hold-Off · LOCK 2P', sub: 'Fire alarm relay drop 24.1V → 0.0V (Suppressed)' },
+        { ts: '11:19:04.77', type: 'card', badge: 'CARD', cls: 'pill--ok', title: 'osdp_RAW · FC 208 · CN 11402', sub: 'PD 0x01 · SC ON (SCBK-D) · RTT 2.4 ms' },
+        { ts: '10:58:29.45', type: 'nak', badge: 'NAK', cls: 'pill--warn', title: 'OSDP NAK 0x02 · PD 0x00', sub: 'Command Length Error · 115200 bps bus noise' }
+      ];
+
+      let activeFilter = 'all';
+      const timelineEl = document.getElementById('event-timeline');
+      const countEl = document.getElementById('event-count');
+      const pdfModal = document.getElementById('pdf-modal');
+
+      function renderTimeline() {
+        const items = activeFilter === 'all' ? EVENTS : EVENTS.filter((e) => e.type === activeFilter);
+        countEl.textContent = `${items.length} events`;
+        timelineEl.innerHTML = items.map((ev) => `
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">${ev.title}</div>
+              <div class="list-row__sub mono">${ev.ts} · ${ev.sub}</div>
+            </div>
+            <span class="pill ${ev.cls}">${ev.badge}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderState() {
+        const s = ACSStore.loadState();
+        document.getElementById('chk-ebbx-rec').checked = s.ebbxRecording;
+        document.getElementById('rep-door-id').value = s.doorId;
+      }
+
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.onclick = () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTimeline();
+        };
+      });
+
+      document.getElementById('chk-ebbx-rec').onchange = (e) => {
+        ACSStore.updateState({ ebbxRecording: e.target.checked });
+        ACSStore.showToast(e.target.checked ? '.ebbx 7-Day Recording ON' : '.ebbx Recording PAUSED');
+      };
+
+      document.getElementById('btn-export-jsonl').onclick = () => {
+        const s = ACSStore.loadState();
+        const lines = EVENTS.map((e) => JSON.stringify({
+          timestamp: `2026-12-25T${e.ts}Z`,
+          serial: s.device.serial,
+          door_id: s.doorId,
+          type: e.type,
+          summary: e.title,
+          detail: e.sub
+        })).join('\n');
+        const blob = new Blob([lines + '\n'], { type: 'application/x-ndjson' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ft10_sn4092_blackbox.jsonl';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        ACSStore.showToast('Downloaded ft10_sn4092_blackbox.jsonl');
+      };
+
+      document.getElementById('btn-open-pdf').onclick = () => pdfModal.classList.add('is-open');
+      document.getElementById('btn-close-pdf').onclick = () => pdfModal.classList.remove('is-open');
+      document.getElementById('btn-generate-pdf').onclick = () => {
+        pdfModal.classList.remove('is-open');
+        ACSStore.showToast('PDF Install Report saved locally (Zero-Cloud)');
+      };
+
+      window.addEventListener('acs:statechange', renderState);
+      renderTimeline();
+      renderState();
+    })();
+  </script>
+</body>
+</html>

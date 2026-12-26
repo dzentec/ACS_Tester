@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — OSDP v2.2 (RS-485)</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <style>
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .detail-header__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .mode-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .mode-panel.is-active {
+      display: flex;
+    }
+
+    .event-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .event-feed__item {
+      display: flex;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .event-feed__time {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .field-inline {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">OSDP v2.2 (RS-485)</h2>
+        <p class="demo-panel__desc">1-Port OSDP 3P (A, B, GND) with Hi-Z Sniff, Controller (CP) commissioning, and Reader (PD) emulation for <span class="mono">FT-1.0_SN4092</span>.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 &amp; A/B Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link is-active" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>5. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>6. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>7. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>8. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="OSDP v2.2 Analyzer">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="detail-header">
+        <div class="detail-header__left">
+          <a href="dashboard.html" class="back-btn" aria-label="Back to Auto-Diagnose">←</a>
+          <div style="min-width: 0;">
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.2;">OSDP v2.2 (RS-485)</div>
+            <div class="mono" id="osdp-hdr-sub" style="font-size: 10px; color: var(--text-secondary);">OSDP 3P (A, B, GND) · 115200 bps</div>
+          </div>
+        </div>
+        <span class="pill pill--ok" id="osdp-hdr-pill">SCBK-D</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Unified 1-Port Mode Switcher -->
+        <section class="card card--compact card--accent-osdp">
+          <div class="kv-row">
+            <span class="section-title">1-Port OSDP Mode (3P: A, B, GND)</span>
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);" id="osdp-port-badge">Hi-Z</span>
+          </div>
+          <div class="segmented" role="tablist" aria-label="OSDP Port Mode" style="grid-template-columns: 0.9fr 1.15fr 0.95fr;">
+            <button type="button" class="segmented__btn is-active" style="white-space: nowrap; font-size: 10.5px; padding: 8px 4px;" data-osdp-mode="Sniff" role="tab">Sniff (Hi-Z)</button>
+            <button type="button" class="segmented__btn" style="white-space: nowrap; font-size: 10.5px; padding: 8px 4px;" data-osdp-mode="ACU" role="tab">Controller (CP)</button>
+            <button type="button" class="segmented__btn" style="white-space: nowrap; font-size: 10.5px; padding: 8px 4px;" data-osdp-mode="PD" role="tab">Reader (PD)</button>
+          </div>
+          <div id="osdp-mode-desc" style="font-size: 11px; color: var(--text-secondary);">
+            Parallel Hi-Z observation · TX hardware disabled · Non-intrusive
+          </div>
+        </section>
+
+        <!-- Engineer Diagnostic Card + Fault Guide Trigger -->
+        <section id="osdp-diag-card" class="card card--compact card--accent-ok">
+          <div class="kv-row">
+            <span class="section-title" id="diag-code-title">DIAGNOSIS · HEALTHY</span>
+            <span class="pill pill--ok" id="diag-sev-pill">OK</span>
+          </div>
+          <div id="diag-msg" style="font-size: 13px; font-weight: 700; color: var(--text-primary);">
+            OSDP Bus &amp; Secure Channel Healthy
+          </div>
+          <div id="diag-action" style="font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+            115200 bps · 2.1 ms RTT · No action required.
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODE 1: SNIFF (Default Parallel Hi-Z Observation)
+             ================================================================ -->
+        <div id="panel-mode-sniff" class="mode-panel is-active">
+          <!-- SC & Line Status Banner -->
+          <div id="osdp-sc-banner" class="status-banner status-banner--ok">
+            <div class="status-banner__lead">
+              <span class="pulse-dot"></span>
+              <div style="min-width: 0;">
+                <div class="status-banner__text" id="osdp-sc-title">SC ON (AES-128) · SCBK-D</div>
+                <div style="font-size: 11px; opacity: 0.9;" id="osdp-sc-sub">OSDP 3P Encrypted Session Active</div>
+              </div>
+            </div>
+            <button type="button" id="btn-scbk-action" class="btn btn--sm btn--secondary" style="flex-shrink: 0;">SCBK Key</button>
+          </div>
+
+          <!-- Waiting for Session Start Hint (shown when SCBK applied in scbk scenario) -->
+          <div id="sniff-wait-hint" class="card card--compact card--accent-warn" style="display: none;">
+            <div class="kv-row">
+              <span class="section-title" style="color: var(--led-amber);">Waiting for Session Start</span>
+              <span class="pill pill--warn">HANDSHAKE</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.4;">
+              Key applied. Waiting for PD to reconnect to ACU to capture the 4-frame handshake. To avoid waiting: power-cycle reader for 10s or reconnect A/B.
+            </div>
+            <button type="button" id="btn-sim-reconnect" class="btn btn--sm btn--cyan btn--full">Simulate PD Reconnect (Capture Handshake)</button>
+          </div>
+
+          <!-- Electrical & Polarity -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Electrical &amp; A/B Polarity</span>
+              <span class="pill pill--ok" id="sniff-polarity-pill">A/B OK</span>
+            </div>
+            <div id="sniff-polarity-detail" style="font-size: 11px; color: var(--text-secondary);">
+              Idle level: +3.8 V diff · CP requests &amp; PD replies valid
+            </div>
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label">Poll → ACK RTT</span>
+                <span class="telemetry-cell__value" id="sniff-rtt-val">2.1 ms</span>
+                <span class="telemetry-cell__sub" id="sniff-rtt-sub">Min 1.8 / Max 2.6 ms</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="telemetry-cell__label">CRC Error %</span>
+                <span class="telemetry-cell__value" id="sniff-crc-val">0.00%</span>
+                <span class="telemetry-cell__sub" id="sniff-crc-sub">0 / 4,820 frames</span>
+              </div>
+            </div>
+            <div class="toggle-row" style="padding-top: 4px; border-top: 1px solid var(--border-subtle);">
+              <div>
+                <div class="list-row__title" style="font-size: 12px;">120Ω RS-485 Termination</div>
+                <div class="list-row__sub" style="font-size: 10px;">OFF by default in parallel Sniff</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="chk-osdp-120-sniff" /><span class="toggle__track"></span></label>
+            </div>
+            <button type="button" id="btn-test-cable" class="btn btn--sm btn--secondary btn--full">Test Cable / 120Ω (Off-Line)</button>
+            <div id="cable-test-result" class="mono" style="display: none; font-size: 11px; color: #6EE7B7; background: var(--status-ok-bg); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid rgba(16,185,129,0.3);">
+              119.4 Ω measured · 1× 120Ω EOL Terminator OK
+            </div>
+          </section>
+
+          <!-- Live osdp_RAW & Command Decoder -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Live osdp_RAW &amp; Command Decoder</span>
+              <span class="mono" style="font-size: 10px; color: var(--text-muted);" id="osdp-raw-status">Decrypted</span>
+            </div>
+            <div class="mono" id="osdp-raw-val" style="font-size: 13px; font-weight: 700; color: var(--led-cyan);">
+              0x1A3F204 · FC 104 · CN 48291 (26-bit)
+            </div>
+            <div id="osdp-cmd-reaction" style="font-size: 11px; color: #A7F3D0; background: var(--status-ok-bg); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid rgba(16,185,129,0.3);">
+              LED: Green + Buzz 1× → Access Granted (by reader signal)
+            </div>
+            <div class="event-feed" id="sniff-event-feed"></div>
+          </section>
+
+          <!-- Plain-Text NAK Decoder -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Plain-Text NAK Decoder</span>
+              <select id="sel-nak-code" class="select mono" style="width: auto; padding: 4px 8px; font-size: 11px;" aria-label="Select NAK Code">
+                <option value="0x05">NAK 0x05</option>
+                <option value="0x06">NAK 0x06</option>
+                <option value="0x02">NAK 0x02</option>
+                <option value="0x01">NAK 0x01</option>
+              </select>
+            </div>
+            <div id="nak-decoded-text" style="font-size: 12px; color: #FDE68A; background: var(--status-warn-bg); padding: 8px 10px; border-radius: var(--radius-xs); border: 1px solid rgba(245,158,11,0.35);">
+              NAK 0x05 — Device Reset / Unexpected Sequence Number (Check PD power brownout or seq sync)
+            </div>
+          </section>
+        </div>
+
+        <!-- ================================================================
+             MODE 2: Controller (CP) — Reader Check & Commissioning
+             ================================================================ -->
+        <div id="panel-mode-acu" class="mode-panel">
+          <div id="acu-lbt-banner" class="status-banner status-banner--warn">
+            <div class="status-banner__lead">
+              <span class="pulse-dot"></span>
+              <div>
+                <div class="status-banner__text">Listen-Before-Talk (2s)</div>
+                <div style="font-size: 11px; opacity: 0.9;">Disconnect building ACU before TX · Idle check active</div>
+              </div>
+            </div>
+            <span class="pill pill--warn" id="acu-lbt-pill">LBT 2s</span>
+          </div>
+
+          <section class="card card--compact">
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title" style="font-size: 12px;">120Ω RS-485 Termination</div>
+                <div class="list-row__sub" style="font-size: 10px;">ON at end of line (Tester = ACU)</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="chk-osdp-120-acu" checked /><span class="toggle__track"></span></label>
+            </div>
+          </section>
+
+          <!-- Auto-Scan Bus -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Auto-Scan Bus (9600–230400)</span>
+              <span class="pill pill--ok" id="osdp-scan-count">2 PD Found</span>
+            </div>
+            <button type="button" id="btn-autoscan" class="btn btn--primary btn--full">Auto-Scan Bus (Addr 0–126)</button>
+            <div class="list-group" id="osdp-pd-list">
+              <div class="list-row">
+                <div>
+                  <div class="list-row__title mono">PD 0x00 · HID Signo 40</div>
+                  <div class="list-row__sub mono">115200 bps · OUI 00:06:8E · FW 10.0.4</div>
+                  <div class="list-row__sub mono">PDID 0x0401 · PDCAP: SC, LED, BUZZ, RAW</div>
+                </div>
+                <span class="pill pill--ok">ONLINE</span>
+              </div>
+              <div class="list-row">
+                <div>
+                  <div class="list-row__title mono">PD 0x01 · Mullion Reader</div>
+                  <div class="list-row__sub mono">115200 bps · OUI 00:06:8E · FW 9.8.1</div>
+                  <div class="list-row__sub mono">PDID 0x0402 · PDCAP: SC, BUZZ, RAW</div>
+                </div>
+                <span class="pill pill--ok">ONLINE</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reader Commissioning Wizard (COMSET / KEYSET / I/O Test) -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Reader Commissioning (COMSET · KEYSET)</span>
+              <span class="pill pill--cyan">PD 0x00</span>
+            </div>
+            <div class="field-inline">
+              <div class="field">
+                <label for="inp-comset-addr" class="field__label">Address (0–126)</label>
+                <input id="inp-comset-addr" class="input mono" type="number" min="0" max="126" value="0" />
+              </div>
+              <div class="field">
+                <label for="sel-comset-baud" class="field__label">Baud Rate</label>
+                <select id="sel-comset-baud" class="select mono">
+                  <option value="9600">9600</option>
+                  <option value="19200">19200</option>
+                  <option value="38400">38400</option>
+                  <option value="57600">57600</option>
+                  <option value="115200" selected>115200</option>
+                  <option value="230400">230400</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="btn-apply-comset" class="btn btn--sm btn--secondary btn--full">Apply COMSET (Addr &amp; Baud)</button>
+
+            <div class="field" style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+              <label for="sel-keyset-type" class="field__label">Provision Key (osdp_KEYSET)</label>
+              <select id="sel-keyset-type" class="select">
+                <option value="custom">Site Key: Office, Key 1 (•••• 7F3A)</option>
+                <option value="scbkd">SCBK-D (Factory Install Mode)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-apply-keyset" class="btn btn--sm btn--cyan btn--full">Write KEYSET to Reader</button>
+
+            <div style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+              <span class="field__label" style="display: block; margin-bottom: 6px;">Quick Reader I/O Test</span>
+              <div class="btn-row-3">
+                <button type="button" id="btn-acu-led" class="btn btn--sm btn--secondary">LED</button>
+                <button type="button" id="btn-acu-buzz" class="btn btn--sm btn--secondary">BUZZ</button>
+                <button type="button" id="btn-acu-tamper" class="btn btn--sm btn--secondary">TAMPER</button>
+              </div>
+              <div id="acu-io-status" class="mono" style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
+                Ready · Tap LED, BUZZ, or TAMPER to verify reader
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================================================================
+             MODE 3: PD (Reader Emulation) — Controller Check
+             ================================================================ -->
+        <div id="panel-mode-pd" class="mode-panel">
+          <div id="pd-sync-banner" class="status-banner status-banner--ok">
+            <div class="status-banner__lead">
+              <span class="pulse-dot"></span>
+              <div>
+                <div class="status-banner__text" id="pd-sync-title">ACU Poll Locked · Addr 0x00</div>
+                <div style="font-size: 11px; opacity: 0.9;" id="pd-sync-sub">Auto-synced 115200 bps · SC: Required</div>
+              </div>
+            </div>
+            <span class="pill pill--ok">ONLINE</span>
+          </div>
+
+          <section class="card card--compact">
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title" style="font-size: 12px;">120Ω RS-485 Termination</div>
+                <div class="list-row__sub" style="font-size: 10px;">ON at end of line (Tester = PD)</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="chk-osdp-120-pd" checked /><span class="toggle__track"></span></label>
+            </div>
+            <div class="toggle-row" style="padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+              <div>
+                <div class="list-row__title" style="font-size: 12px;">Install Mode (SCBK-D)</div>
+                <div class="list-row__sub" id="pd-keyset-status" style="font-size: 10px;">Accept osdp_KEYSET from ACU</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="chk-pd-install" checked /><span class="toggle__track"></span></label>
+            </div>
+          </section>
+
+          <!-- Card Emulator (FC / CN or Raw Hex) -->
+          <section class="card card--compact">
+            <div class="kv-row">
+              <span class="section-title">Card Emulator (osdp_RAW)</span>
+              <select id="sel-pd-bits" class="select mono" style="width: auto; padding: 4px 8px; font-size: 11px;" aria-label="Bit Format">
+                <option value="26">26-bit</option>
+                <option value="34">34-bit</option>
+                <option value="37">37-bit</option>
+              </select>
+            </div>
+            <div class="field-inline">
+              <div class="field">
+                <label for="inp-pd-fc" class="field__label">Facility Code (FC)</label>
+                <input id="inp-pd-fc" class="input mono" type="number" value="104" />
+              </div>
+              <div class="field">
+                <label for="inp-pd-cn" class="field__label">Card Number (CN)</label>
+                <input id="inp-pd-cn" class="input mono" type="number" value="48291" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-pd-hex" class="field__label">Or Raw Hex</label>
+              <input id="inp-pd-hex" class="input mono" type="text" value="0x1A3F204" />
+            </div>
+            <button type="button" id="btn-pd-send-card" class="btn btn--primary btn--full">Send osdp_RAW Card to ACU</button>
+          </section>
+
+          <!-- Event Emulation & Controller Reaction -->
+          <section class="card card--compact">
+            <span class="section-title">Event Emulation &amp; ACU Reaction</span>
+            <div class="btn-row">
+              <button type="button" id="btn-pd-tamper" class="btn btn--sm btn--secondary">Send Tamper</button>
+              <button type="button" id="btn-pd-pwrfail" class="btn btn--sm btn--secondary">Send Power Fail</button>
+            </div>
+            <div class="kv-list" id="pd-reaction-box" style="background: var(--bg-app); padding: 8px 10px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+              <div class="kv-row"><span class="kv-row__key">ACU LED Cmd</span><span class="kv-row__val" id="pd-react-led" style="color: var(--led-green);">GRN (Access Granted)</span></div>
+              <div class="kv-row"><span class="kv-row__key">ACU BUZZ Cmd</span><span class="kv-row__val" id="pd-react-buzz">1× Short Beep</span></div>
+              <div class="kv-row"><span class="kv-row__key">LOCK (LOCK 2P)</span><span class="kv-row__val" id="pd-react-lock">Relay Active (42 ms)</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- SCBK Key Entry Modal (Inside Phone Frame) -->
+      <div id="scbk-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scbk-modal-title">
+        <div class="modal-sheet">
+          <div class="modal-sheet__head">
+            <h3 id="scbk-modal-title" class="modal-sheet__title">Site SCBK Key (AES-128)</h3>
+            <button type="button" id="btn-close-scbk" class="btn btn--sm btn--secondary">Close</button>
+          </div>
+          <div style="font-size: 12px; color: var(--text-secondary);">
+            Used read-only to decrypt <span class="mono">osdp_RAW</span> in Sniff mode. Key is never exported to logs or PDF.
+          </div>
+          <div class="field">
+            <label for="sel-scbk-preset" class="field__label">Saved Site Key</label>
+            <select id="sel-scbk-preset" class="select">
+              <option value="Office, Key 1 (•••• 7F3A)">Office, Key 1 (•••• 7F3A)</option>
+              <option value="Lobby North (•••• A19C)">Lobby North (•••• A19C)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-scbk-hex" class="field__label">Or Enter 32-Hex SCBK</label>
+            <input id="inp-scbk-hex" class="input mono" type="text" placeholder="32 hex chars (e.g. 30313233...7F3A)" value="4A8F1C22E091B4087D3A9021C4E57F3A" />
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-clear-scbk" class="btn btn--secondary">Clear Key</button>
+            <button type="button" id="btn-confirm-scbk" class="btn btn--primary">Apply SCBK</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const NAK_MAP = {
+        '0x05': 'NAK 0x05 — Device Reset / Unexpected Sequence Number (Check PD brownout or seq sync)',
+        '0x06': 'NAK 0x06 — Secure Channel Required (ACU attempted plaintext poll on SC-locked PD)',
+        '0x02': 'NAK 0x02 — Command Length Error (Frame truncated or invalid packet header)',
+        '0x01': 'NAK 0x01 — Message Check/CRC Error (RS-485 noise, missing 120Ω, or A/B swap)'
+      };
+
+      const MODE_META = {
+        Sniff: {
+          badge: 'Hi-Z',
+          desc: 'Parallel Hi-Z observation · TX hardware disabled · Non-intrusive'
+        },
+        ACU: {
+          badge: 'CP (Master)',
+          desc: 'Tester = Controller (CP) · Listen-Before-Talk (2s) · 120Ω EOL'
+        },
+        PD: {
+          badge: 'Reader (PD)',
+          desc: 'Tester = Reader (PD) · Auto-sync ACU baud & addr · 120Ω EOL'
+        }
+      };
+
+      const scbkModal = document.getElementById('scbk-modal');
+
+      function updateDiagCard(s) {
+        const card = document.getElementById('osdp-diag-card');
+        const title = document.getElementById('diag-code-title');
+        const pill = document.getElementById('diag-sev-pill');
+        const msg = document.getElementById('diag-msg');
+        const act = document.getElementById('diag-action');
+        if (s.scenario === 'swap') {
+          card.className = 'card card--compact card--accent-fault';
+          title.textContent = 'DIAGNOSIS · H-2';
+          pill.className = 'pill pill--fault';
+          pill.textContent = 'FAULT';
+          msg.textContent = 'Swapped A & B Wires (PD Side)';
+          act.textContent = 'CP polls OK, PD replies inverted. Swap A and B wires at the Reader (PD) terminal block.';
+        } else if (s.scenario === 'sag') {
+          card.className = 'card card--compact card--accent-warn';
+          title.textContent = 'DIAGNOSIS · H-10 / H-11';
+          pill.className = 'pill pill--warn';
+          pill.textContent = 'WARN';
+          msg.textContent = 'Reader Brownout & Reset (NAK 0x05)';
+          act.textContent = 'Dropout coincided with 9.40V sag. Check PSU capacity, wire gauge (AWG), and separate lock power.';
+        } else if (s.scenario === 'scbk' && !(s.osdpConfig.scbkApplied && s.osdpConfig.scbkSessionSynced)) {
+          card.className = 'card card--compact card--accent-warn';
+          title.textContent = 'DIAGNOSIS · H-12 / H-15';
+          pill.className = 'pill pill--warn';
+          pill.textContent = 'SCBK';
+          msg.textContent = s.osdpConfig.scbkApplied ? 'Waiting for Session Handshake' : 'Unknown Custom SCBK Key';
+          act.textContent = s.osdpConfig.scbkApplied
+            ? 'Power-cycle reader for 10s or tap Simulate PD Reconnect below to capture handshake.'
+            : 'Tap SCBK Key to enter site key for decryption, or re-commission reader in Controller mode.';
+        } else {
+          card.className = 'card card--compact card--accent-ok';
+          title.textContent = 'DIAGNOSIS · HEALTHY';
+          pill.className = 'pill pill--ok';
+          pill.textContent = 'OK';
+          msg.textContent = 'OSDP Bus & Secure Channel Healthy';
+          act.textContent = '115200 bps · 2.1 ms RTT · 0.00% CRC errors. No action required.';
+        }
+      }
+
+      function render() {
+        const s = ACSStore.loadState();
+        updateDiagCard(s);
+        const cfg = s.osdpConfig || {};
+        const mode = cfg.mode || 'Sniff';
+        const term120 = Boolean(cfg.term120);
+
+        // Mode switcher & visibility
+        document.querySelectorAll('[data-osdp-mode]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.osdpMode === mode);
+        });
+        document.getElementById('osdp-port-badge').textContent = MODE_META[mode].badge;
+        document.getElementById('osdp-mode-desc').textContent = MODE_META[mode].desc;
+        document.getElementById('osdp-hdr-sub').textContent = `OSDP 3P (A, B, GND) · ${mode} · 115200 bps`;
+
+        document.getElementById('panel-mode-sniff').classList.toggle('is-active', mode === 'Sniff');
+        document.getElementById('panel-mode-acu').classList.toggle('is-active', mode === 'ACU');
+        document.getElementById('panel-mode-pd').classList.toggle('is-active', mode === 'PD');
+
+        document.getElementById('chk-osdp-120-sniff').checked = term120;
+        document.getElementById('chk-osdp-120-acu').checked = term120;
+        document.getElementById('chk-osdp-120-pd').checked = term120;
+
+        // Header pill & Sniff state
+        const hdrPill = document.getElementById('osdp-hdr-pill');
+        const scBanner = document.getElementById('osdp-sc-banner');
+        const scTitle = document.getElementById('osdp-sc-title');
+        const scSub = document.getElementById('osdp-sc-sub');
+        const scBtn = document.getElementById('btn-scbk-action');
+        const waitHint = document.getElementById('sniff-wait-hint');
+
+        const polPill = document.getElementById('sniff-polarity-pill');
+        const polDetail = document.getElementById('sniff-polarity-detail');
+        const rttVal = document.getElementById('sniff-rtt-val');
+        const rttSub = document.getElementById('sniff-rtt-sub');
+        const crcVal = document.getElementById('sniff-crc-val');
+        const crcSub = document.getElementById('sniff-crc-sub');
+
+        const rawStatus = document.getElementById('osdp-raw-status');
+        const rawVal = document.getElementById('osdp-raw-val');
+        const cmdReact = document.getElementById('osdp-cmd-reaction');
+        const eventFeed = document.getElementById('sniff-event-feed');
+
+        waitHint.style.display = 'none';
+
+        if (s.scenario === 'swap') {
+          hdrPill.className = 'pill pill--fault';
+          hdrPill.textContent = 'A/B SWAP';
+          scBanner.className = 'status-banner status-banner--danger';
+          scTitle.textContent = 'A/B POLARITY SWAPPED (PD Side)';
+          scSub.textContent = 'Swap A & B leads at reader terminals';
+          scBtn.textContent = 'SCBK Key';
+
+          polPill.className = 'pill pill--fault';
+          polPill.textContent = 'A/B SWAP (PD)';
+          polDetail.textContent = 'CP requests valid; PD replies inverted → swap A & B at reader';
+          rttVal.textContent = 'Timeout';
+          rttVal.style.color = 'var(--led-red)';
+          rttSub.textContent = 'PD reply frames inverted';
+          crcVal.textContent = '48.2%';
+          crcVal.style.color = 'var(--led-red)';
+          crcSub.textContent = '2,320 / 4,820 frames';
+
+          rawStatus.textContent = 'Inverted (PD)';
+          rawVal.textContent = 'No valid osdp_RAW (PD A/B inverted)';
+          rawVal.style.color = 'var(--led-red)';
+          cmdReact.style.display = 'none';
+          eventFeed.innerHTML = `
+            <div class="event-feed__item"><span class="event-feed__time">14:25:01</span><span>CP Poll 0x00 OK → PD reply inverted (A/B swap on PD)</span></div>
+            <div class="event-feed__item"><span class="event-feed__time">14:25:04</span><span>Action: Swap A and B wires at reader terminal block</span></div>
+          `;
+        } else if (s.scenario === 'sag') {
+          hdrPill.className = 'pill pill--warn';
+          hdrPill.textContent = 'SAG / NAK';
+          scBanner.className = 'status-banner status-banner--warn';
+          scTitle.textContent = 'PD BROWNOUT · NAK 0x05 RESET';
+          scSub.textContent = 'V_reader sagged to 9.40V during strike';
+          scBtn.textContent = 'SCBK Key';
+
+          polPill.className = 'pill pill--ok';
+          polPill.textContent = 'A/B OK';
+          polDetail.textContent = 'Idle level: +3.4 V (sagging during lock inrush)';
+          rttVal.textContent = '14.8 ms';
+          rttVal.style.color = 'var(--led-amber)';
+          rttSub.textContent = 'Max 185 ms on brownout';
+          crcVal.textContent = '2.40%';
+          crcVal.style.color = 'var(--led-amber)';
+          crcSub.textContent = '116 / 4,820 frames';
+
+          rawStatus.textContent = 'Decrypted (SCBK-D)';
+          rawVal.textContent = '0x1A3F204 · FC 104 · CN 48291 (26-bit)';
+          rawVal.style.color = 'var(--led-cyan)';
+          cmdReact.style.display = 'block';
+          cmdReact.className = '';
+          cmdReact.style.cssText = 'font-size: 11px; color: #FDE68A; background: var(--status-warn-bg); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid rgba(245,158,11,0.35);';
+          cmdReact.textContent = 'PD dropped 8s after strike → Sequence reset (NAK 0x05)';
+          eventFeed.innerHTML = `
+            <div class="event-feed__item"><span class="event-feed__time">14:22:08</span><span>Card 104 / 48291 → Granted (GRN, 1×)</span></div>
+            <div class="event-feed__item"><span class="event-feed__time">14:23:40</span><span>PD offline 8s · V_reader sagged to 9.40V → NAK 0x05</span></div>
+          `;
+        } else if (s.scenario === 'scbk') {
+          polPill.className = 'pill pill--ok';
+          polPill.textContent = 'A/B OK';
+          polDetail.textContent = 'Idle level: +3.8 V diff · CP requests & PD replies valid';
+          rttVal.textContent = '2.2 ms';
+          rttVal.style.color = 'var(--text-primary)';
+          rttSub.textContent = 'Min 1.9 / Max 2.8 ms';
+          crcVal.textContent = '0.00%';
+          crcVal.style.color = 'var(--text-primary)';
+          crcSub.textContent = '0 / 4,820 frames';
+
+          if (cfg.scbkApplied && cfg.scbkSessionSynced) {
+            hdrPill.className = 'pill pill--ok';
+            hdrPill.textContent = 'CUSTOM SC';
+            scBanner.className = 'status-banner status-banner--ok';
+            scTitle.textContent = 'SC ON · Custom SCBK Decrypted';
+            scSub.textContent = cfg.scbkLabel || 'Office, Key 1 (•••• 7F3A)';
+            scBtn.textContent = 'Change Key';
+
+            rawStatus.textContent = 'Decrypted (Custom SCBK)';
+            rawVal.textContent = '0x1A3F204 · FC 104 · CN 48291 (26-bit)';
+            rawVal.style.color = 'var(--led-cyan)';
+            cmdReact.style.display = 'block';
+            cmdReact.style.cssText = 'font-size: 11px; color: #A7F3D0; background: var(--status-ok-bg); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid rgba(16,185,129,0.3);';
+            cmdReact.textContent = 'LED: Green + Buzz 1× → Access Granted (by reader signal)';
+            eventFeed.innerHTML = `
+              <div class="event-feed__item"><span class="event-feed__time">14:28:10</span><span>Handshake captured · Session decrypted</span></div>
+              <div class="event-feed__item"><span class="event-feed__time">14:28:14</span><span>Card 104 / 48291 → Granted (GRN, 1×)</span></div>
+            `;
+          } else if (cfg.scbkApplied) {
+            hdrPill.className = 'pill pill--warn';
+            hdrPill.textContent = 'WAIT SESSION';
+            scBanner.className = 'status-banner status-banner--warn';
+            scTitle.textContent = 'Key Applied · Waiting for Session Start';
+            scSub.textContent = 'Reconnect reader to capture SC handshake';
+            scBtn.textContent = 'Change Key';
+            waitHint.style.display = 'flex';
+
+            rawStatus.textContent = 'Waiting for Handshake';
+            rawVal.textContent = 'osdp_RAW [AES-128 Ciphertext · 16B]';
+            rawVal.style.color = 'var(--led-amber)';
+            cmdReact.style.display = 'none';
+            eventFeed.innerHTML = `
+              <div class="event-feed__item"><span class="event-feed__time">14:26:00–14:27:12</span><span>Traffic not decrypted (waiting for PD reconnect)</span></div>
+            `;
+          } else {
+            hdrPill.className = 'pill pill--warn';
+            hdrPill.textContent = 'SCBK WARN';
+            scBanner.className = 'status-banner status-banner--warn';
+            scTitle.textContent = 'UNKNOWN CUSTOM SCBK (Hi-Z Sniff)';
+            scSub.textContent = 'Card numbers hidden · Electrical & CRC active';
+            scBtn.textContent = 'Apply SCBK';
+
+            rawStatus.textContent = 'Encrypted (Key Unknown)';
+            rawVal.textContent = 'osdp_RAW [AES-128 Ciphertext · 16B]';
+            rawVal.style.color = 'var(--led-amber)';
+            cmdReact.style.display = 'none';
+            eventFeed.innerHTML = `
+              <div class="event-feed__item"><span class="event-feed__time">14:24:12</span><span>Encrypted frame (Addr 0x00) · Enter SCBK to decode cards</span></div>
+            `;
+          }
+        } else {
+          hdrPill.className = 'pill pill--ok';
+          hdrPill.textContent = 'SCBK-D';
+          scBanner.className = 'status-banner status-banner--ok';
+          scTitle.textContent = 'SC ON (AES-128) · SCBK-D';
+          scSub.textContent = 'OSDP 3P Encrypted Session Active';
+          scBtn.textContent = 'SCBK Key';
+
+          polPill.className = 'pill pill--ok';
+          polPill.textContent = 'A/B OK';
+          polDetail.textContent = 'Idle level: +3.8 V diff · CP requests & PD replies valid';
+          rttVal.textContent = '2.1 ms';
+          rttVal.style.color = 'var(--text-primary)';
+          rttSub.textContent = 'Min 1.8 / Max 2.6 ms';
+          crcVal.textContent = '0.00%';
+          crcVal.style.color = 'var(--text-primary)';
+          crcSub.textContent = '0 / 4,820 frames';
+
+          rawStatus.textContent = 'Decrypted';
+          rawVal.textContent = '0x1A3F204 · FC 104 · CN 48291 (26-bit)';
+          rawVal.style.color = 'var(--led-cyan)';
+          cmdReact.style.display = 'block';
+          cmdReact.style.cssText = 'font-size: 11px; color: #A7F3D0; background: var(--status-ok-bg); padding: 6px 8px; border-radius: var(--radius-xs); border: 1px solid rgba(16,185,129,0.3);';
+          cmdReact.textContent = 'LED: Green + Buzz 1× → Access Granted (by reader signal)';
+          eventFeed.innerHTML = `
+            <div class="event-feed__item"><span class="event-feed__time">14:22:08</span><span>Card 104 / 48291 (26-bit) → Granted (GRN, 1×)</span></div>
+            <div class="event-feed__item"><span class="event-feed__time">14:25:02</span><span>Card 104 / 48291 → Denied (RED)</span></div>
+          `;
+        }
+
+        // NAK Decoder
+        const nakSel = document.getElementById('sel-nak-code');
+        const activeNak = s.scenario === 'sag' && !cfg.selectedNakManual ? '0x05' : (cfg.selectedNak || '0x05');
+        nakSel.value = activeNak;
+        document.getElementById('nak-decoded-text').textContent = NAK_MAP[activeNak] || NAK_MAP['0x05'];
+
+        // ACU & PD inputs
+        document.getElementById('inp-comset-addr').value = cfg.comsetAddr ?? 0;
+        document.getElementById('sel-comset-baud').value = String(cfg.comsetBaud || 115200);
+        document.getElementById('chk-pd-install').checked = cfg.pdInstallMode !== false;
+      }
+
+      // Mode switching (auto-set 120Ω OFF for Sniff, ON for ACU/PD)
+      document.querySelectorAll('[data-osdp-mode]').forEach((btn) => {
+        btn.onclick = () => {
+          const nextMode = btn.dataset.osdpMode;
+          ACSStore.updateState((s) => {
+            s.osdpConfig.mode = nextMode;
+            s.osdpConfig.term120 = nextMode !== 'Sniff';
+            return s;
+          });
+          render();
+          ACSStore.showToast(`OSDP Mode: ${nextMode} (120Ω ${nextMode === 'Sniff' ? 'OFF' : 'ON'})`);
+        };
+      });
+
+      // 120Ω toggles
+      ['chk-osdp-120-sniff', 'chk-osdp-120-acu', 'chk-osdp-120-pd'].forEach((id) => {
+        document.getElementById(id).onchange = (e) => {
+          ACSStore.updateState((s) => {
+            s.osdpConfig.term120 = e.target.checked;
+            return s;
+          });
+          render();
+          ACSStore.showToast(`120Ω RS-485 Termination ${e.target.checked ? 'Enabled' : 'Disabled'}`);
+        };
+      });
+
+      // SCBK modal controls
+      document.getElementById('btn-scbk-action').onclick = () => {
+        scbkModal.classList.add('is-open');
+      };
+      document.getElementById('btn-close-scbk').onclick = () => {
+        scbkModal.classList.remove('is-open');
+      };
+      document.getElementById('btn-confirm-scbk').onclick = () => {
+        const label = document.getElementById('sel-scbk-preset').value;
+        ACSStore.updateState((s) => {
+          s.osdpConfig.scbkApplied = true;
+          s.osdpConfig.scbkSessionSynced = false;
+          s.osdpConfig.scbkLabel = label;
+          return s;
+        });
+        scbkModal.classList.remove('is-open');
+        render();
+        ACSStore.showToast('SCBK applied — waiting for PD reconnect');
+      };
+      document.getElementById('btn-clear-scbk').onclick = () => {
+        ACSStore.updateState((s) => {
+          s.osdpConfig.scbkApplied = false;
+          s.osdpConfig.scbkSessionSynced = false;
+          return s;
+        });
+        scbkModal.classList.remove('is-open');
+        render();
+        ACSStore.showToast('Custom SCBK cleared');
+      };
+
+      document.getElementById('btn-sim-reconnect').onclick = () => {
+        ACSStore.updateState((s) => {
+          s.osdpConfig.scbkApplied = true;
+          s.osdpConfig.scbkSessionSynced = true;
+          return s;
+        });
+        render();
+        ACSStore.showToast('Handshake captured · Session decrypted');
+      };
+
+      // Off-line cable / 120Ω test
+      document.getElementById('btn-test-cable').onclick = () => {
+        const res = document.getElementById('cable-test-result');
+        res.style.display = 'block';
+        ACSStore.showToast('Off-line cable test: 119.4 Ω (1× 120Ω OK)');
+      };
+
+      // NAK selector
+      document.getElementById('sel-nak-code').onchange = (e) => {
+        ACSStore.updateState((s) => {
+          s.osdpConfig.selectedNak = e.target.value;
+          s.osdpConfig.selectedNakManual = true;
+          return s;
+        });
+        render();
+      };
+
+      // ACU mode actions
+      document.getElementById('btn-autoscan').onclick = () => {
+        const btn = document.getElementById('btn-autoscan');
+        const lbtPill = document.getElementById('acu-lbt-pill');
+        btn.disabled = true;
+        lbtPill.textContent = 'LBT 2s...';
+        btn.textContent = 'Listen-Before-Talk (2s)...';
+        setTimeout(() => {
+          lbtPill.className = 'pill pill--ok';
+          lbtPill.textContent = 'BUS CLEAR';
+          btn.textContent = 'Scanning 9600–230400 bps...';
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = 'Auto-Scan Bus (Addr 0–126)';
+            ACSStore.showToast('Scan complete: 2 PD found at 115200 bps');
+          }, 500);
+        }, 500);
+      };
+
+      document.getElementById('btn-apply-comset').onclick = () => {
+        const addr = Number(document.getElementById('inp-comset-addr').value) || 0;
+        const baud = Number(document.getElementById('sel-comset-baud').value) || 115200;
+        ACSStore.updateState((s) => {
+          s.osdpConfig.comsetAddr = addr;
+          s.osdpConfig.comsetBaud = baud;
+          return s;
+        });
+        ACSStore.showToast(`osdp_COMSET sent: Addr ${addr}, ${baud} bps`);
+      };
+
+      document.getElementById('btn-apply-keyset').onclick = () => {
+        const keyType = document.getElementById('sel-keyset-type').value;
+        ACSStore.showToast(
+          keyType === 'custom'
+            ? 'osdp_KEYSET written: Office, Key 1 (•••• 7F3A)'
+            : 'osdp_KEYSET written: SCBK-D (Install Mode)'
+        );
+      };
+
+      document.getElementById('btn-acu-led').onclick = () => {
+        document.getElementById('acu-io-status').textContent = 'osdp_LED → Green 1.5s sent (Verify reader LED)';
+        ACSStore.showToast('Sent osdp_LED (Green)');
+      };
+      document.getElementById('btn-acu-buzz').onclick = () => {
+        document.getElementById('acu-io-status').textContent = 'osdp_BUZ → 2× beep sent (Verify reader buzzer)';
+        ACSStore.showToast('Sent osdp_BUZ (2×)');
+      };
+      document.getElementById('btn-acu-tamper').onclick = () => {
+        document.getElementById('acu-io-status').textContent = 'osdp_LSTAT → Tamper: CLOSED · Power: OK';
+        ACSStore.showToast('Tamper status: CLOSED');
+      };
+
+      // PD mode actions
+      document.getElementById('chk-pd-install').onchange = (e) => {
+        ACSStore.updateState((s) => {
+          s.osdpConfig.pdInstallMode = e.target.checked;
+          return s;
+        });
+        document.getElementById('pd-keyset-status').textContent = e.target.checked
+          ? 'Accept osdp_KEYSET from ACU'
+          : 'Install Mode OFF (Locked to current SCBK)';
+        ACSStore.showToast(`PD Install Mode (SCBK-D): ${e.target.checked ? 'ON' : 'OFF'}`);
+      };
+
+      document.getElementById('btn-pd-send-card').onclick = () => {
+        const fc = document.getElementById('inp-pd-fc').value || '104';
+        const cn = document.getElementById('inp-pd-cn').value || '48291';
+        const bits = document.getElementById('sel-pd-bits').value || '26';
+        document.getElementById('pd-react-led').textContent = 'GRN (Access Granted)';
+        document.getElementById('pd-react-led').style.color = 'var(--led-green)';
+        document.getElementById('pd-react-buzz').textContent = '1× Short Beep';
+        document.getElementById('pd-react-lock').textContent = 'Relay Active (42 ms)';
+        ACSStore.showToast(`Sent osdp_RAW: FC ${fc} · CN ${cn} (${bits}-bit)`);
+      };
+
+      document.getElementById('btn-pd-tamper').onclick = () => {
+        document.getElementById('pd-react-led').textContent = 'RED (Tamper Alarm Ack)';
+        document.getElementById('pd-react-led').style.color = 'var(--led-red)';
+        document.getElementById('pd-react-buzz').textContent = 'Continuous / Alarm';
+        document.getElementById('pd-react-lock').textContent = 'Idle (0 ms)';
+        ACSStore.showToast('Sent Tamper event (osdp_LSTATR)');
+      };
+
+      document.getElementById('btn-pd-pwrfail').onclick = () => {
+        document.getElementById('pd-react-led').textContent = 'AMBER (Power Fault Ack)';
+        document.getElementById('pd-react-led').style.color = 'var(--led-amber)';
+        document.getElementById('pd-react-buzz').textContent = 'Idle';
+        document.getElementById('pd-react-lock').textContent = 'Idle (0 ms)';
+        ACSStore.showToast('Sent Power Fail event (osdp_LSTATR)');
+      };
+
+      window.addEventListener('acs:statechange', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

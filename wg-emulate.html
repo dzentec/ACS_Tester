@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Wiegand TX Emulator</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <style>
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .detail-header__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-elevated);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">WG TX Emulator</h2>
+        <p class="demo-panel__desc">Open-drain Wiegand card &amp; keypad emulator with 26/34/37-bit formats, Big/Little-Endian byte order, and D0↔D1 swap for <span class="mono">FT-1.0_SN4092</span>.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link is-active" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>5. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>6. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>7. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>8. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Wiegand TX Emulator">
+      <div class="phone-notch">
+        <span>09:42</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">WG 6P TX</span>
+      </div>
+
+      <header class="detail-header">
+        <div class="detail-header__left">
+          <a href="wiegand.html" class="back-btn" aria-label="Back to Wiegand">←</a>
+          <div style="min-width: 0;">
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.2;">TX Emulate Reader</div>
+            <div class="mono" style="font-size: 10px; color: var(--text-secondary);">WG 6P Open-Drain · 50µs / 2ms</div>
+          </div>
+        </div>
+        <span class="pill pill--cyan" id="tx-fmt-pill">26-BIT</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Quick Presets -->
+        <section class="card card--compact card--accent-wg">
+          <div class="kv-row">
+            <span class="section-title">Quick Card Presets</span>
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);">1-Tap Load</span>
+          </div>
+          <div class="demo-btn-group" id="tx-presets">
+            <button type="button" class="pill pill--button is-active" data-preset="last">Replay Last Read</button>
+            <button type="button" class="pill pill--button" data-preset="h10301">H10301 Test</button>
+            <button type="button" class="pill pill--button" data-preset="corp1k">Corp-1000 (37b)</button>
+            <button type="button" class="pill pill--button" data-preset="raw48">48-bit Raw Hex</button>
+          </div>
+        </section>
+
+        <!-- Format & Endianness -->
+        <section class="card card--compact">
+          <div class="field">
+            <span class="field__label">Wiegand Format</span>
+            <div class="segmented" id="tx-format-seg">
+              <button type="button" class="segmented__btn is-active" data-fmt="26">26-bit</button>
+              <button type="button" class="segmented__btn" data-fmt="34">34-bit</button>
+              <button type="button" class="segmented__btn" data-fmt="37">37-bit</button>
+              <button type="button" class="segmented__btn" data-fmt="raw">Raw Hex</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Byte / Bit Order</span>
+            <div class="segmented" id="tx-endian-seg">
+              <button type="button" class="segmented__btn is-active" data-endian="BE">Big-Endian (MSB)</button>
+              <button type="button" class="segmented__btn" data-endian="LE">Little-Endian (LSB)</button>
+            </div>
+          </div>
+
+          <div class="btn-row" id="tx-fc-cn-row">
+            <div class="field">
+              <label for="tx-fc" class="field__label">Facility Code (FC)</label>
+              <input id="tx-fc" class="input mono" type="number" value="104" />
+            </div>
+            <div class="field">
+              <label for="tx-cn" class="field__label">Card Number (CN)</label>
+              <input id="tx-cn" class="input mono" type="number" value="48291" />
+            </div>
+          </div>
+
+          <div class="field" id="tx-raw-row" style="display: none;">
+            <label for="tx-raw-hex" class="field__label">Raw Wiegand Hex Frame</label>
+            <input id="tx-raw-hex" class="input mono" type="text" value="0xA1B2C3D4E5F6" />
+          </div>
+        </section>
+
+        <!-- Wiring & Preview -->
+        <section class="card card--compact">
+          <div class="toggle-row">
+            <div>
+              <div class="list-row__title">TX Swap D0↔D1</div>
+              <div class="list-row__sub">Invert D0/D1 in software before rewiring</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chk-tx-swap" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+
+          <div style="background: var(--bg-app); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+            <div class="kv-row">
+              <span class="kv-row__key">TX Frame Preview</span>
+              <span class="mono" style="font-size: 10px; color: var(--text-muted);" id="tx-preview-meta">26-bit · Big-Endian</span>
+            </div>
+            <div class="mono" id="tx-preview-hex" style="font-size: 16px; font-weight: 700; color: var(--led-cyan); margin-top: 4px;">
+              0x1A3F204
+            </div>
+          </div>
+
+          <button type="button" id="btn-send-tx" class="btn btn--primary btn--full">Send Open-Drain Wiegand Frame</button>
+        </section>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      let txFormat = '26';
+      let txEndian = 'BE';
+
+      const fmtPill = document.getElementById('tx-fmt-pill');
+      const txFormatBtns = document.querySelectorAll('#tx-format-seg button');
+      const txEndianBtns = document.querySelectorAll('#tx-endian-seg button');
+      const txPresetBtns = document.querySelectorAll('#tx-presets button');
+      const txFcCnRow = document.getElementById('tx-fc-cn-row');
+      const txRawRow = document.getElementById('tx-raw-row');
+      const txFcInput = document.getElementById('tx-fc');
+      const txCnInput = document.getElementById('tx-cn');
+      const txRawInput = document.getElementById('tx-raw-hex');
+      const chkTxSwap = document.getElementById('chk-tx-swap');
+      const previewMeta = document.getElementById('tx-preview-meta');
+      const previewHex = document.getElementById('tx-preview-hex');
+
+      function reverseBytesHex(hexStr) {
+        const clean = hexStr.replace(/^0x/i, '').replace(/[^0-9a-fA-F]/g, '');
+        const padded = clean.length % 2 === 1 ? '0' + clean : clean || '00';
+        const pairs = padded.match(/.{2}/g) || ['00'];
+        return '0x' + pairs.reverse().join('').toUpperCase();
+      }
+
+      function updatePreview() {
+        const swap = chkTxSwap.checked;
+        const fmtLabel = txFormat === 'raw' ? 'Raw Hex' : `${txFormat}-bit`;
+        const endLabel = txEndian === 'BE' ? 'Big-Endian' : 'Little-Endian';
+        fmtPill.textContent = txFormat === 'raw' ? 'RAW HEX' : `${txFormat}-BIT`;
+        previewMeta.textContent = `${fmtLabel} · ${endLabel}${swap ? ' · D0↔D1 Swap' : ''}`;
+
+        let baseHex = '0x1A3F204';
+        if (txFormat === 'raw') {
+          baseHex = txRawInput.value.trim() || '0xA1B2C3D4E5F6';
+        } else {
+          const fc = Math.max(0, parseInt(txFcInput.value || '0', 10));
+          const cn = Math.max(0, parseInt(txCnInput.value || '0', 10));
+          const combined = ((fc & 0xFFFF) << 16) | (cn & 0xFFFF);
+          baseHex = '0x' + (combined >>> 0).toString(16).toUpperCase().padStart(7, '0');
+        }
+        previewHex.textContent = txEndian === 'LE' ? reverseBytesHex(baseHex) : baseHex;
+      }
+
+      function setTxFormat(fmt) {
+        txFormat = fmt;
+        txFormatBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fmt === fmt));
+        const isRaw = fmt === 'raw';
+        txFcCnRow.style.display = isRaw ? 'none' : 'grid';
+        txRawRow.style.display = isRaw ? 'block' : 'none';
+        updatePreview();
+      }
+
+      function setTxEndian(endian) {
+        txEndian = endian;
+        txEndianBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.endian === endian));
+        updatePreview();
+      }
+
+      txFormatBtns.forEach((btn) => { btn.onclick = () => setTxFormat(btn.dataset.fmt); });
+      txEndianBtns.forEach((btn) => { btn.onclick = () => setTxEndian(btn.dataset.endian); });
+
+      txPresetBtns.forEach((btn) => {
+        btn.onclick = () => {
+          txPresetBtns.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          const p = btn.dataset.preset;
+          if (p === 'last') {
+            setTxFormat('26');
+            txFcInput.value = '104';
+            txCnInput.value = '48291';
+          } else if (p === 'h10301') {
+            setTxFormat('26');
+            txFcInput.value = '42';
+            txCnInput.value = '1001';
+          } else if (p === 'corp1k') {
+            setTxFormat('37');
+            txFcInput.value = '2048';
+            txCnInput.value = '194820';
+          } else if (p === 'raw48') {
+            setTxFormat('raw');
+            txRawInput.value = '0xA1B2C3D4E5F6';
+          }
+          updatePreview();
+        };
+      });
+
+      [txFcInput, txCnInput, txRawInput].forEach((el) => {
+        el.oninput = updatePreview;
+      });
+
+      chkTxSwap.onchange = (e) => {
+        ACSStore.updateState((s) => { s.wgConfig.txSwap = e.target.checked; return s; });
+        updatePreview();
+      };
+
+      document.getElementById('btn-send-tx').onclick = () => {
+        ACSStore.showToast(`TX Sent [${previewMeta.textContent}]: ${previewHex.textContent}`);
+      };
+
+      const s = ACSStore.loadState();
+      chkTxSwap.checked = !!(s.wgConfig && s.wgConfig.txSwap);
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>

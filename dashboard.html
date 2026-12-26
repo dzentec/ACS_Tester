@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — 15s Auto-Diagnose</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link is-active" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>5. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>6. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>7. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>8. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="15-Second Auto-Diagnose">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">ZERO-CLOUD · AIRPLANE OK</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Hero Verdict Banner -->
+        <div id="verdict-banner" class="status-banner status-banner--ok" role="status">
+          <div class="status-banner__lead">
+            <span class="pulse-dot"></span>
+            <div>
+              <div class="status-banner__text" id="verdict-title" style="white-space: normal; line-height: 1.3;">PASS · All 5 Checks Passed · Door Ready</div>
+              <div style="font-size: 11px; opacity: 0.9; margin-top: 2px;" id="verdict-sub">Completed in 11.4s · Zero-Cloud Local</div>
+            </div>
+          </div>
+          <span class="pill pill--ok" id="verdict-pill">PASS</span>
+        </div>
+
+        <button type="button" id="btn-run-diag" class="btn btn--primary btn--full">
+          Run 15s Auto-Diagnose
+        </button>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="diag-progress" class="progress-fill" style="width: 100%; background: var(--led-green);"></div>
+        </div>
+
+        <!-- 5-Step Pipeline -->
+        <div class="section-header">
+          <h2 class="section-title">5-Step Diagnostic Pipeline</h2>
+          <span class="mono" id="diag-timer" style="font-size: 11px; color: var(--text-secondary);">11.4s / 15s</span>
+        </div>
+
+        <section class="step-list" id="pipeline-steps"></section>
+
+        <!-- Voltage & Power Channels -->
+        <div class="section-header">
+          <h2 class="section-title">Voltage Channels (PWR · LOCK · READER)</h2>
+        </div>
+        <div class="telemetry-grid">
+          <a href="port-detail.html?ch=vpwr" class="telemetry-cell telemetry-cell--link telemetry-cell--orange" aria-label="Open PWR 2P live chart and settings">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">PWR (PWR 2P)</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value" id="sum-vpwr">13.82 V</span>
+            <span class="telemetry-cell__sub" id="sum-vpwr-sub">5–48V Aux · Reverse OK</span>
+          </a>
+          <a href="port-detail.html?ch=vlock" class="telemetry-cell telemetry-cell--link telemetry-cell--amber" aria-label="Open LOCK 2P live chart and settings">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">LOCK (LOCK 2P)</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value" id="sum-vlock">24.10 V</span>
+            <span class="telemetry-cell__sub" id="sum-vlock-sub">Idle · 0.0V Sag · DC</span>
+          </a>
+          <a href="port-detail.html?ch=vreader" class="telemetry-cell telemetry-cell--link telemetry-cell--cyan" aria-label="Open READER WG live chart and settings">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">READER (WG +V)</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value" id="sum-vreader">12.18 V</span>
+            <span class="telemetry-cell__sub" id="sum-vreader-sub">Min 11.85V · 12V Ref</span>
+          </a>
+          <a href="power.html" class="telemetry-cell telemetry-cell--link" aria-label="Open Power and Lock Inrush Oscillogram">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">LOCK INRUSH SCOPE</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value">500 Hz</span>
+            <span class="telemetry-cell__sub">Sag &amp; Relay Capture</span>
+          </a>
+        </div>
+
+        <!-- Bus Protocols -->
+        <div class="section-header">
+          <h2 class="section-title">Bus Protocols</h2>
+        </div>
+        <div class="telemetry-grid">
+          <a href="wiegand.html" class="telemetry-cell telemetry-cell--link telemetry-cell--green" aria-label="Open Wiegand WG 6P analyzer">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">WIEGAND (WG 6P)</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value" id="sum-wg">26-bit OK</span>
+            <span class="telemetry-cell__sub" id="sum-wg-sub">FC 104 · CN 48291</span>
+          </a>
+          <a href="osdp.html" class="telemetry-cell telemetry-cell--link telemetry-cell--purple" aria-label="Open OSDP v2.2 analyzer">
+            <div class="telemetry-cell__top">
+              <span class="telemetry-cell__label">OSDP v2.2 (RS-485)</span>
+              <span class="telemetry-cell__chev">›</span>
+            </div>
+            <span class="telemetry-cell__value" id="sum-osdp">SC ON · SCBK-D</span>
+            <span class="telemetry-cell__sub" id="sum-osdp-sub">115200 · PD 0x00,01 · 120Ω OFF</span>
+          </a>
+        </div>
+
+        <!-- Report Action -->
+        <button type="button" id="btn-pdf-report" class="btn btn--cyan btn--full">1-Tap PDF Report</button>
+      </div>
+
+      <!-- PDF Report Preview Modal -->
+      <div id="pdf-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+        <div class="modal-sheet">
+          <div class="modal-sheet__head">
+            <h3 id="pdf-modal-title" class="modal-sheet__title">PDF Install Report (Offline)</h3>
+            <button type="button" id="btn-close-pdf" class="btn btn--sm btn--secondary">Close</button>
+          </div>
+          <div class="field">
+            <label for="pdf-door-input" class="field__label">Door ID / Name</label>
+            <input id="pdf-door-input" class="input mono" type="text" value="DOOR-104B-WEST" placeholder="e.g. DOOR-104B-WEST" />
+          </div>
+          <div class="card card--compact" style="background: var(--bg-app);">
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-row__key">Instrument</span><span class="kv-row__val">ACS FT-1.0_SN4092</span></div>
+              <div class="kv-row"><span class="kv-row__key">Verdict</span><span class="kv-row__val" id="pdf-verdict">PASS</span></div>
+              <div class="kv-row"><span class="kv-row__key">Tech Sign-Off</span><span class="kv-row__val">M. Vance · Verified</span></div>
+            </div>
+          </div>
+          <button type="button" id="btn-share-pdf" class="btn btn--primary btn--full">Generate &amp; Share PDF (Zero-Cloud)</button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation (3 Clean Tabs) -->
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const runBtn = document.getElementById('btn-run-diag');
+      const progressEl = document.getElementById('diag-progress');
+      const timerEl = document.getElementById('diag-timer');
+      const stepsEl = document.getElementById('pipeline-steps');
+      const verdictBanner = document.getElementById('verdict-banner');
+      const verdictTitle = document.getElementById('verdict-title');
+      const verdictSub = document.getElementById('verdict-sub');
+      const verdictPill = document.getElementById('verdict-pill');
+      const sumVpwr = document.getElementById('sum-vpwr');
+      const sumVpwrSub = document.getElementById('sum-vpwr-sub');
+      const sumVreader = document.getElementById('sum-vreader');
+      const sumVreaderSub = document.getElementById('sum-vreader-sub');
+      const sumVlock = document.getElementById('sum-vlock');
+      const sumVlockSub = document.getElementById('sum-vlock-sub');
+      const sumWg = document.getElementById('sum-wg');
+      const sumWgSub = document.getElementById('sum-wg-sub');
+      const sumOsdp = document.getElementById('sum-osdp');
+      const sumOsdpSub = document.getElementById('sum-osdp-sub');
+      const pdfModal = document.getElementById('pdf-modal');
+
+      let running = false;
+
+      function getSteps(scenario) {
+        return [
+          {
+            title: '1. Wiring Polarity (D0/D1 & A/B)',
+            sub: scenario === 'swap' ? 'WG D0/D1 & RS-485 A/B (PD) Swapped' : 'WG D0/D1 OK · RS-485 A/B OK',
+            status: scenario === 'swap' ? 'FAIL' : 'PASS'
+          },
+          {
+            title: '2. 120Ω Termination',
+            sub: 'Bus 119.4 Ω (1× 120Ω OK)',
+            status: 'PASS'
+          },
+          {
+            title: '3. OSDP Baud & Address',
+            sub: '115200 bps · 2 PD (0x00, 0x01)',
+            status: 'PASS'
+          },
+          {
+            title: '4. Secure Channel (SC State)',
+            sub: scenario === 'scbk' ? 'Unknown Custom SCBK (Sniff Hi-Z)' : 'SC ON (AES-128 · SCBK-D)',
+            status: scenario === 'scbk' ? 'WARN' : 'PASS'
+          },
+          {
+            title: '5. V_reader / V_lock Sag',
+            sub: scenario === 'sag' ? 'V_lock Sag 9.40V (210 ms) · NAK 0x05' : '12.18V / 24.10V Steady',
+            status: scenario === 'sag' ? 'WARN' : 'PASS'
+          }
+        ];
+      }
+
+      function badgeClass(status) {
+        if (status === 'FAIL') return 'pill pill--fault';
+        if (status === 'WARN') return 'pill pill--warn';
+        if (status === 'RUN') return 'pill pill--cyan';
+        return 'pill pill--ok';
+      }
+
+      function render(activeStep = -1) {
+        const state = ACSStore.loadState();
+        const prof = ACSStore.getScenarioProfile(state.scenario);
+
+        const steps = getSteps(state.scenario);
+        stepsEl.innerHTML = steps.map((st, idx) => {
+          let status = st.status;
+          if (running) {
+            if (idx > activeStep) status = 'WAIT';
+            else if (idx === activeStep) status = 'RUN';
+          }
+          const pillCls = status === 'WAIT' ? 'pill' : badgeClass(status);
+          const cardMod =
+            status === 'RUN' ? 'step-item--run' :
+            status === 'FAIL' ? 'step-item--fail' :
+            status === 'WARN' ? 'step-item--warn' : 'step-item--ok';
+          return `
+            <div class="step-item ${cardMod}">
+              <div class="step-item__left">
+                <span class="step-item__idx">${idx + 1}</span>
+                <div>
+                  <div class="step-item__title">${st.title}</div>
+                  <div class="step-item__sub">${status === 'RUN' ? 'Probing hardware bus...' : st.sub}</div>
+                </div>
+              </div>
+              <span class="${pillCls}">${status}</span>
+            </div>
+          `;
+        }).join('');
+
+        if (!running) {
+          verdictBanner.className = `status-banner ${prof.bannerClass}`;
+          verdictTitle.textContent =
+            prof.verdict === 'PASS'
+              ? 'PASS · All 5 Checks Passed · Door Ready'
+              : `${prof.verdict} · ${prof.summary}`;
+          verdictSub.textContent = 'Completed in 11.4s · Zero-Cloud Local';
+          verdictPill.className = badgeClass(prof.verdict);
+          verdictPill.textContent = prof.verdict;
+          progressEl.style.width = '100%';
+          progressEl.style.background =
+            prof.verdict === 'FAIL' ? 'var(--status-fault)' :
+            prof.verdict === 'WARN' ? 'var(--led-amber)' : 'var(--led-green)';
+          timerEl.textContent = '11.4s / 15s';
+        }
+
+        const pwrNom = state.pwrNominal || '12V';
+        sumVpwr.textContent = pwrNom === '48V' ? '48.10 V' : pwrNom === '24V' ? '24.15 V' : '13.82 V';
+        sumVpwrSub.textContent = `5–48V Aux · ${pwrNom} Ref`;
+
+        const wgNom = (state.wgConfig && state.wgConfig.pullUpMode) || '12V';
+        sumVreader.textContent = wgNom === '5V' ? '5.04 V' : wgNom === '24V' ? '24.05 V' : '12.18 V';
+        sumVreaderSub.textContent = `Min ${wgNom === '5V' ? '4.88V' : wgNom === '24V' ? '23.40V' : '11.85V'} · ${wgNom} Ref`;
+
+        if (state.scenario === 'sag') {
+          sumVlock.textContent = '9.40 V';
+          sumVlock.style.color = 'var(--led-amber)';
+          sumVlockSub.textContent = 'SAG 210ms on Strike';
+        } else {
+          sumVlock.textContent = state.lockMode === '24VAC' ? '24.30 VAC' : '24.10 V';
+          sumVlock.style.color = 'var(--text-primary)';
+          sumVlockSub.textContent = `Idle · 0.0V Sag · ${state.lockMode || 'DC'}`;
+        }
+        if (state.scenario === 'swap') {
+          sumWg.textContent = 'D0/D1 SWAP';
+          sumWg.style.color = 'var(--led-red)';
+          sumWgSub.textContent = 'Auto-Invert Ready';
+        } else {
+          sumWg.textContent = '26-bit OK';
+          sumWg.style.color = 'var(--text-primary)';
+          sumWgSub.textContent = 'FC 104 · CN 48291';
+        }
+
+        const osdpCfg = state.osdpConfig || {};
+        const osdpMode = osdpCfg.mode || 'Sniff';
+        const termTag = osdpCfg.term120 ? '120Ω ON' : '120Ω OFF';
+
+        if (state.scenario === 'swap') {
+          sumOsdp.textContent = 'A/B SWAP (PD)';
+          sumOsdp.style.color = 'var(--led-red)';
+          sumOsdpSub.textContent = `115200 · PD 0x00 · ${termTag}`;
+        } else if (state.scenario === 'sag') {
+          sumOsdp.textContent = 'NAK 0x05 · SAG';
+          sumOsdp.style.color = 'var(--led-amber)';
+          sumOsdpSub.textContent = `9.4V Drop · 0x00,01 · ${termTag}`;
+        } else if (state.scenario === 'scbk') {
+          if (osdpCfg.scbkApplied && osdpCfg.scbkSessionSynced) {
+            sumOsdp.textContent = 'SC ON · CUSTOM';
+            sumOsdp.style.color = 'var(--led-green)';
+            sumOsdpSub.textContent = `${osdpMode} · 115200 · ${termTag}`;
+          } else if (osdpCfg.scbkApplied) {
+            sumOsdp.textContent = 'WAIT SESSION';
+            sumOsdp.style.color = 'var(--led-amber)';
+            sumOsdpSub.textContent = `${osdpMode} · Reconnect PD · ${termTag}`;
+          } else {
+            sumOsdp.textContent = 'SCBK UNKNOWN';
+            sumOsdp.style.color = 'var(--led-amber)';
+            sumOsdpSub.textContent = `${osdpMode} Hi-Z · 115200 · ${termTag}`;
+          }
+        } else {
+          sumOsdp.textContent = 'SC ON · SCBK-D';
+          sumOsdp.style.color = 'var(--text-primary)';
+          sumOsdpSub.textContent = `115200 · PD 0x00,01 · ${termTag}`;
+        }
+      }
+
+      runBtn.onclick = () => {
+        if (running) return;
+        running = true;
+        runBtn.disabled = true;
+        runBtn.textContent = 'Diagnosing...';
+        verdictBanner.className = 'status-banner status-banner--info';
+        verdictTitle.textContent = 'DIAGNOSING · 5-Step Pipeline';
+        verdictSub.textContent = 'Scanning WG 6P + OSDP + LOCK 2P...';
+        verdictPill.className = 'pill pill--cyan';
+        verdictPill.textContent = 'RUN';
+
+        let step = 0;
+        const tick = () => {
+          render(step);
+          progressEl.style.width = `${((step + 1) / 5) * 100}%`;
+          progressEl.style.background = 'var(--led-cyan)';
+          timerEl.textContent = `${(step + 1) * 2.2}s / 15s`;
+          step += 1;
+          if (step < 5) {
+            setTimeout(tick, 320);
+          } else {
+            setTimeout(() => {
+              running = false;
+              runBtn.disabled = false;
+              runBtn.textContent = 'Run 15s Auto-Diagnose';
+              render();
+              ACSStore.showToast('15s Auto-Diagnose complete');
+            }, 340);
+          }
+        };
+        tick();
+      };
+
+      document.getElementById('btn-pdf-report').onclick = () => {
+        const state = ACSStore.loadState();
+        const prof = ACSStore.getScenarioProfile(state.scenario);
+        document.getElementById('pdf-door-input').value = state.doorId;
+        document.getElementById('pdf-verdict').textContent = `${prof.verdict} (${prof.summary})`;
+        pdfModal.classList.add('is-open');
+      };
+
+      document.getElementById('btn-close-pdf').onclick = () => pdfModal.classList.remove('is-open');
+      document.getElementById('btn-share-pdf').onclick = () => {
+        const doorName = document.getElementById('pdf-door-input').value.trim() || 'DOOR-104B-WEST';
+        ACSStore.updateState({ doorId: doorName });
+        pdfModal.classList.remove('is-open');
+        ACSStore.showToast(`PDF rendered locally (${doorName}) · Ready to share`);
+      };
+
+      window.addEventListener('acs:statechange', () => render());
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Signed OTA Update</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>4. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>5. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link is-active" href="ota.html"><span>6. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>7. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Signed OTA Firmware Update">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">ZERO-CLOUD · AIRPLANE OK</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <div id="ota-banner" class="status-banner status-banner--info">
+          <div class="status-banner__lead">
+            <span class="pulse-dot"></span>
+            <span class="status-banner__text" id="ota-status-text">Signed Package Ready: v1.0.2 → v1.1.0</span>
+          </div>
+          <span class="pill pill--cyan" id="ota-sig-pill">ECDSA P-256</span>
+        </div>
+
+        <section class="card card--compact">
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-row__key">Current Firmware</span><span class="kv-row__val" id="ota-cur-fw">v1.0.2 (Slot A)</span></div>
+            <div class="kv-row"><span class="kv-row__key">Target Firmware</span><span class="kv-row__val" style="color: var(--led-cyan);">v1.1.0 (Slot B)</span></div>
+            <div class="kv-row"><span class="kv-row__key">Signature</span><span class="kv-row__val" style="color: var(--led-green);">ECDSA P-256 Verified</span></div>
+            <div class="kv-row"><span class="kv-row__key">Watchdog Guard</span><span class="kv-row__val">60s Auto-Rollback</span></div>
+          </div>
+
+          <div class="progress-track">
+            <div id="ota-progress" class="progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="kv-row">
+            <span class="kv-row__key">Rollback Timer</span>
+            <span class="kv-row__val mono" id="ota-timer">60s Armed</span>
+          </div>
+
+          <button type="button" id="btn-start-ota" class="btn btn--primary btn--full">Install Signed Update (v1.1.0)</button>
+          <button type="button" id="btn-sim-fail" class="btn btn--danger btn--full">Simulate Failed Boot (Test Rollback)</button>
+        </section>
+
+        <!-- Device Hardware Settings -->
+        <div class="section-header">
+          <h2 class="section-title">Device Hardware Settings</h2>
+        </div>
+
+        <section class="list-group">
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Internal Buzzer Cues</div>
+              <div class="list-row__sub">1× PASS · 2× WARN · 3× FAIL</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chk-buzzer" checked />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">3× RGB LEDs Self-Test</div>
+              <div class="list-row__sub">PWR/BLE · WG/OSDP · LOG/ERR</div>
+            </div>
+            <button type="button" id="btn-test-leds" class="btn btn--sm btn--secondary">Flash LEDs</button>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">PAIR / DIAGNOSE Button</div>
+              <div class="list-row__sub mono" id="diag-btn-mode">15s Auto-Diagnose</div>
+            </div>
+            <button type="button" id="btn-cycle-hwbtn" class="btn btn--sm btn--secondary">Cycle</button>
+          </div>
+        </section>
+
+        <!-- Security & Access (BLE) -->
+        <div class="section-header">
+          <h2 class="section-title">Security &amp; Access (BLE)</h2>
+        </div>
+
+        <section class="card card--compact" id="security-card">
+          <div class="kv-row">
+            <span class="kv-row__key">Device Auth</span>
+            <span class="pill pill--ok" id="sec-auth-pill">CUSTOM SET</span>
+          </div>
+          <div class="field">
+            <label for="sec-login" class="field__label">Device Login</label>
+            <input id="sec-login" class="input mono" type="text" value="admin" />
+          </div>
+          <div class="btn-row">
+            <div class="field">
+              <label for="sec-pass" class="field__label">New Password</label>
+              <input id="sec-pass" class="input mono" type="password" placeholder="Min 8 chars" />
+            </div>
+            <div class="field">
+              <label for="sec-pass-confirm" class="field__label">Confirm</label>
+              <input id="sec-pass-confirm" class="input mono" type="password" placeholder="Repeat" />
+            </div>
+          </div>
+          <button type="button" id="btn-save-sec" class="btn btn--primary btn--full">Update BLE Credentials</button>
+        </section>
+
+        <a href="phase2.html" class="btn btn--secondary btn--full">Phase 2 Pro Tools →</a>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab is-active" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const startBtn = document.getElementById('btn-start-ota');
+      const failBtn = document.getElementById('btn-sim-fail');
+      const prog = document.getElementById('ota-progress');
+      const statusText = document.getElementById('ota-status-text');
+      const banner = document.getElementById('ota-banner');
+      const timerEl = document.getElementById('ota-timer');
+      const curFw = document.getElementById('ota-cur-fw');
+
+      startBtn.onclick = () => {
+        startBtn.disabled = true;
+        failBtn.disabled = true;
+        banner.className = 'status-banner status-banner--info';
+        statusText.textContent = 'Flashing Slot B (ECDSA P-256)...';
+        let pct = 0;
+        const iv = setInterval(() => {
+          pct += 25;
+          prog.style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(iv);
+            banner.className = 'status-banner status-banner--ok';
+            statusText.textContent = 'Booted v1.1.0 · Watchdog Confirmed';
+            curFw.textContent = 'v1.1.0 (Slot B Active)';
+            timerEl.textContent = 'Confirmed (0s)';
+            ACSStore.updateState((s) => { s.device.fwVersion = 'v1.1.0'; return s; });
+            startBtn.disabled = false;
+            failBtn.disabled = false;
+            ACSStore.showToast('OTA v1.1.0 committed successfully');
+          }
+        }, 260);
+      };
+
+      failBtn.onclick = () => {
+        banner.className = 'status-banner status-banner--danger';
+        statusText.textContent = 'Boot Check Failed · Rolling back to v1.0.2...';
+        prog.style.width = '100%';
+        prog.style.background = 'var(--status-fault)';
+        timerEl.textContent = '00s → Rollback';
+        setTimeout(() => {
+          banner.className = 'status-banner status-banner--warn';
+          statusText.textContent = 'Auto-Rollback Complete · Safe on v1.0.2';
+          curFw.textContent = 'v1.0.2 (Slot A Restored)';
+          prog.style.background = 'var(--led-amber)';
+          ACSStore.updateState((s) => { s.device.fwVersion = 'v1.0.2'; return s; });
+          ACSStore.showToast('60s Watchdog restored v1.0.2 safely');
+        }, 750);
+      };
+
+      function renderHwSettings() {
+        const s = ACSStore.loadState();
+        document.getElementById('chk-buzzer').checked = s.device.buzzerEnabled;
+        document.getElementById('diag-btn-mode').textContent = s.device.diagButtonMode;
+        document.getElementById('sec-login').value = s.device.login || 'admin';
+      }
+
+      document.getElementById('btn-save-sec').onclick = () => {
+        const login = document.getElementById('sec-login').value.trim();
+        const pass = document.getElementById('sec-pass').value;
+        const confirm = document.getElementById('sec-pass-confirm').value;
+        if (!login) {
+          ACSStore.showToast('Login cannot be empty');
+          return;
+        }
+        if (pass.length < 8) {
+          ACSStore.showToast('Password must be at least 8 characters');
+          return;
+        }
+        if (pass !== confirm) {
+          ACSStore.showToast('Passwords do not match');
+          return;
+        }
+        ACSStore.updateState((s) => {
+          s.device.login = login;
+          s.device.passwordChanged = true;
+          return s;
+        });
+        document.getElementById('sec-pass').value = '';
+        document.getElementById('sec-pass-confirm').value = '';
+        ACSStore.showToast(`BLE credentials updated (${login})`);
+      };
+
+      document.getElementById('chk-buzzer').onchange = (e) => {
+        ACSStore.updateState((s) => { s.device.buzzerEnabled = e.target.checked; return s; });
+        ACSStore.showToast(`Buzzer ${e.target.checked ? 'Enabled' : 'Muted'}`);
+      };
+
+      document.getElementById('btn-test-leds').onclick = () => {
+        ACSStore.showToast('3× RGB LEDs flashed on FT-1.0_SN4092');
+      };
+
+      document.getElementById('btn-cycle-hwbtn').onclick = () => {
+        const modes = ['15s Auto-Diagnose', 'Toggle .ebbx Marker', 'TX Replay Last Card'];
+        ACSStore.updateState((s) => {
+          const nextIdx = (modes.indexOf(s.device.diagButtonMode) + 1) % modes.length;
+          s.device.diagButtonMode = modes[nextIdx];
+          return s;
+        });
+        renderHwSettings();
+      };
+
+      window.addEventListener('acs:statechange', renderHwSettings);
+      renderHwSettings();
+    })();
+  </script>
+</body>
+</html>

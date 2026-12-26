@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Wiegand (WG 6P)</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <style>
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .detail-header__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-elevated);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">Wiegand (WG 6P)</h2>
+        <p class="demo-panel__desc">Hi-Z parallel sniffer, D0/D1 auto-invert, open-drain card replay, LED &amp; buzzer test for <span class="mono">FT-1.0_SN4092</span>.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link is-active" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>5. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>6. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>7. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>8. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Wiegand WG 6P Analyzer">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="detail-header">
+        <div class="detail-header__left">
+          <a href="dashboard.html" class="back-btn" aria-label="Back to Auto-Diagnose">←</a>
+          <div style="min-width: 0;">
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.2;">Wiegand (WG 6P)</div>
+            <div class="mono" style="font-size: 10px; color: var(--text-secondary);">Parallel Hi-Z ≥100 kΩ · Open-Drain TX</div>
+          </div>
+        </div>
+        <span class="pill pill--ok" id="wg-hdr-pill">WG OK</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Swap Alert (shown when scenario === 'swap') -->
+        <div id="wg-swap-banner" class="status-banner status-banner--danger" style="display: none;">
+          <div class="status-banner__lead">
+            <span class="pulse-dot"></span>
+            <div>
+              <div class="status-banner__text">D0 / D1 SWAP DETECTED</div>
+              <div style="font-size: 11px;">Auto-Invert decoded card below</div>
+            </div>
+          </div>
+          <button type="button" id="btn-toggle-autoinvert" class="pill pill--ok pill--button is-active">Auto-Invert: ON</button>
+        </div>
+
+        <!-- Line Health & Pull-Up -->
+        <section class="card card--compact card--accent-wg">
+          <div class="kv-row">
+            <span class="section-title">Line Health (Hi-Z ≥100 kΩ)</span>
+            <span class="pill pill--cyan" id="wg-idle-pill">D0/D1 HIGH (4.92V)</span>
+          </div>
+          <div class="demo-btn-group" aria-label="Pull-up Voltage">
+            <button type="button" class="pill pill--button" data-pullup="5V">5V Pull-Up</button>
+            <button type="button" class="pill pill--button is-active" data-pullup="12V">12V Pull-Up</button>
+            <button type="button" class="pill pill--button" data-pullup="24V">24V Pull-Up</button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="list-row__title">Internal 5V Pull-Up (Bench)</div>
+              <div class="list-row__sub">Enable when testing reader standalone</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chk-int-pullup" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="kv-row" style="padding-top: 4px; border-top: 1px solid var(--border-subtle);">
+            <span class="kv-row__key">Panel Feedback: <strong class="mono" id="wg-led-buzz-status">LED: GRN · BUZZ: IDLE</strong></span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" id="btn-test-led" class="btn btn--sm btn--secondary">Test LED</button>
+              <button type="button" id="btn-test-buzz" class="btn btn--sm btn--secondary">Test BUZZ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Multi-Format Card Decode -->
+        <section class="card card--compact">
+          <div class="kv-row">
+            <span class="section-title">Multi-Format Card Decode</span>
+            <span class="pill pill--ok" id="wg-parity-pill">PARITY: PASS</span>
+          </div>
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
+            <span class="mono" id="wg-hex" style="font-size: 22px; font-weight: 700; color: var(--led-cyan);">0x1A3F204</span>
+            <span class="mono" style="font-size: 11px; color: var(--text-secondary);">26-bit · 14:22:08.19</span>
+          </div>
+          <div class="kv-list" style="background: var(--bg-app); padding: 8px 10px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+            <div class="kv-row"><span class="kv-row__key">H10301 (26-bit)</span><span class="kv-row__val" id="wg-fmt-26">FC 104 · CN 48291</span></div>
+            <div class="kv-row"><span class="kv-row__key">34-bit Generic</span><span class="kv-row__val">FC 415 · CN 16900</span></div>
+            <div class="kv-row"><span class="kv-row__key">37-bit (H10302/04)</span><span class="kv-row__val" style="color: var(--text-muted);">N/A (26-bit frame)</span></div>
+          </div>
+          <a href="wg-emulate.html" class="btn btn--cyan btn--full">TX Emulate / Replay Card (Open-Drain) →</a>
+        </section>
+
+        <!-- D0/D1 Timing SVG -->
+        <section class="card card--compact">
+          <div class="kv-row">
+            <span class="section-title">D0 / D1 Signal Timing</span>
+            <span class="pill pill--ok">Glitches (&lt;20µs): 0</span>
+          </div>
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 104" style="height: 104px;" aria-label="Wiegand D0 D1 Timing">
+              <text x="6" y="13" fill="#67E8F9" font-size="9" font-family="monospace">D0 (50µs)</text>
+              <path d="M4,24 H36 V40 H46 V24 H92 V40 H102 V24 H164 V40 H174 V24 H248 V40 H258 V24 H316" fill="none" stroke="#06B6D4" stroke-width="1.8" />
+              <line x1="0" y1="52" x2="320" y2="52" stroke="#1E293B" stroke-dasharray="3 3" />
+              <text x="6" y="65" fill="#6EE7B7" font-size="9" font-family="monospace">D1 (52µs)</text>
+              <path d="M4,76 H64 V92 H74 V76 H128 V92 H138 V76 H206 V92 H216 V76 H284 V92 H294 V76 H316" fill="none" stroke="#10B981" stroke-width="1.8" />
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">D0 / D1 Pulse</span>
+              <span class="telemetry-cell__value">50 / 52 µs</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">Inter-Pulse Gap</span>
+              <span class="telemetry-cell__value">1.98 ms</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      function render() {
+        const s = ACSStore.loadState();
+        const swapBanner = document.getElementById('wg-swap-banner');
+        const autoBtn = document.getElementById('btn-toggle-autoinvert');
+        const parityPill = document.getElementById('wg-parity-pill');
+        const hdrPill = document.getElementById('wg-hdr-pill');
+        const hexEl = document.getElementById('wg-hex');
+        const fmt26El = document.getElementById('wg-fmt-26');
+
+        if (s.scenario === 'swap') {
+          swapBanner.style.display = 'flex';
+          hdrPill.className = 'pill pill--fault';
+          hdrPill.textContent = 'D0/D1 SWAP';
+          autoBtn.textContent = s.wgConfig.autoInvert ? 'Auto-Invert: ON' : 'Auto-Invert: OFF';
+          autoBtn.classList.toggle('is-active', s.wgConfig.autoInvert);
+          if (s.wgConfig.autoInvert) {
+            hexEl.textContent = '0x1A3F204 (Auto-Inverted)';
+            fmt26El.textContent = 'FC 104 · CN 48291';
+            parityPill.className = 'pill pill--ok';
+            parityPill.textContent = 'PARITY: PASS';
+          } else {
+            hexEl.textContent = '0x25C0DFB (Raw Inverted)';
+            fmt26El.textContent = 'FC 151 · CN 17244';
+            parityPill.className = 'pill pill--fault';
+            parityPill.textContent = 'PARITY: FAIL';
+          }
+        } else {
+          swapBanner.style.display = 'none';
+          hdrPill.className = 'pill pill--ok';
+          hdrPill.textContent = 'WG OK';
+          hexEl.textContent = '0x1A3F204';
+          fmt26El.textContent = 'FC 104 · CN 48291';
+          parityPill.className = 'pill pill--ok';
+          parityPill.textContent = 'PARITY: PASS';
+        }
+
+        document.querySelectorAll('[data-pullup]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.pullup === s.wgConfig.pullUpMode);
+        });
+        document.getElementById('chk-int-pullup').checked = s.wgConfig.internal5VPullUp;
+        document.getElementById('wg-led-buzz-status').textContent = `LED: ${s.wgConfig.ledState} · BUZZ: ${s.wgConfig.buzzState}`;
+      }
+
+      document.getElementById('btn-toggle-autoinvert').onclick = () => {
+        ACSStore.updateState((s) => { s.wgConfig.autoInvert = !s.wgConfig.autoInvert; return s; });
+        render();
+      };
+
+      document.querySelectorAll('[data-pullup]').forEach((btn) => {
+        btn.onclick = () => {
+          ACSStore.updateState((s) => { s.wgConfig.pullUpMode = btn.dataset.pullup; return s; });
+          render();
+          ACSStore.showToast(`WG Pull-Up threshold set to ${btn.dataset.pullup}`);
+        };
+      });
+
+      document.getElementById('chk-int-pullup').onchange = (e) => {
+        ACSStore.updateState((s) => { s.wgConfig.internal5VPullUp = e.target.checked; return s; });
+        ACSStore.showToast(e.target.checked ? 'Internal 5V Pull-Up ON' : 'Internal 5V Pull-Up OFF');
+      };
+
+      document.getElementById('btn-test-led').onclick = () => {
+        ACSStore.updateState((s) => { s.wgConfig.ledState = s.wgConfig.ledState === 'GRN' ? 'RED' : 'GRN'; return s; });
+        render();
+        ACSStore.showToast('Pulsed WG LED Open-Drain');
+      };
+
+      document.getElementById('btn-test-buzz').onclick = () => {
+        ACSStore.updateState((s) => { s.wgConfig.buzzState = 'ACTIVE'; return s; });
+        render();
+        ACSStore.showToast('Pulsed WG BUZZ Open-Drain (200ms)');
+        setTimeout(() => {
+          ACSStore.updateState((s) => { s.wgConfig.buzzState = 'IDLE'; return s; });
+          render();
+        }, 600);
+      };
+
+      window.addEventListener('acs:statechange', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
