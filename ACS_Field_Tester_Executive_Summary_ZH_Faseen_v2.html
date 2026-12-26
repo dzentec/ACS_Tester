@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>ACS Field Tester — 项目执行摘要 v2.0（供 Faseen 评估）</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  :root {
+    --teal: #0b6e78; --cyan: #15a3b0; --cyan-soft: #e6f6f8;
+    --green: #16a34a; --amber: #d97706; --red: #dc2626;
+    --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #dbe4ea; --surface: #f4f8fa;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    color: var(--ink); background: #fff; font-size: 8.4pt; line-height: 1.4;
+  }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 10mm 13mm 12mm; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+  .foot { position: absolute; bottom: 5mm; left: 13mm; right: 13mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; }
+  .hero-header { background: linear-gradient(135deg, #0a1419 0%, #102a34 100%); color: #fff; border-radius: 8px; padding: 10px 14px; margin-bottom: 7px; border-left: 5px solid var(--cyan); }
+  .hero-badge { font-size: 6.8pt; letter-spacing: 0.1em; color: #5eead4; font-weight: 700; margin-bottom: 2px; }
+  .hero-title { font-size: 17.5pt; font-weight: 800; margin: 0 0 3px; color: #fff; }
+  .hero-sub { font-size: 8.2pt; color: #cbd5e1; margin: 0 0 5px; }
+  .hero-meta { font-size: 7pt; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 14px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 7px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 5px; padding: 6px 8px; }
+  .kpi .kl { font-size: 6.5pt; color: var(--muted); font-weight: 700; }
+  .kpi .kv { font-size: 14pt; font-weight: 800; color: var(--ink); line-height: 1.15; margin: 1px 0; }
+  .kpi .ks { font-size: 6.7pt; color: var(--ink-2); }
+  .sec-head { display: flex; align-items: baseline; gap: 7px; border-bottom: 1.5px solid var(--ink); padding-bottom: 2.5px; margin: 6px 0 5px; }
+  .sec-num { font-family: Consolas, monospace; font-size: 9.2pt; font-weight: 700; color: var(--teal); }
+  .sec-title { font-size: 10.8pt; font-weight: 800; margin: 0; color: var(--ink); }
+  .hw-grid { display: grid; grid-template-columns: 0.94fr 1.06fr; gap: 9px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px; margin-bottom: 6px; }
+  .hw-photo { width: 100%; max-height: 58mm; object-fit: cover; display: block; border-radius: 5px; border: 1px solid #cbd5e1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 5.5px 7.5px; }
+  .card.soft { background: var(--surface); }
+  .card.info { border-top: 3px solid var(--cyan); }
+  .card.pass { border-top: 3px solid var(--green); }
+  .card.warn { border-top: 3px solid var(--amber); }
+  .card.fail { border-top: 3px solid var(--red); }
+  .card .ctag { font-size: 6.4pt; font-weight: 700; color: var(--teal); margin-bottom: 2px; }
+  .card h4 { margin: 0 0 2px; font-size: 8.5pt; font-weight: 700; color: var(--ink); }
+  .card p { margin: 0; font-size: 7.3pt; color: var(--ink-2); line-height: 1.35; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.2pt; margin: 4px 0 6px; }
+  th, td { border: 1px solid var(--line); padding: 3.5px 5px; vertical-align: top; text-align: left; line-height: 1.34; }
+  th { background: #0f2530; color: #fff; font-size: 6.7pt; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fbfc; }
+  td.hl { background: var(--cyan-soft) !important; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 6.9pt; background: #eef3f6; border: 1px solid #d7e1e7; border-radius: 3px; padding: 0 2.5px; }
+  .pill { display: inline-block; font-size: 6pt; font-weight: 700; padding: 1px 4px; border-radius: 3px; }
+  .p-grn { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .p-blk { background: #1e293b; color: #f8fafc; border: 1px solid #0f172a; }
+  .p-org { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .p-yel { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .callout { background: var(--cyan-soft); border: 1px solid #b6e3e8; border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 9px; margin: 5px 0; font-size: 7.3pt; color: var(--ink-2); }
+  .wf-bar { display: grid; grid-template-columns: 45fr 105fr 39fr 60fr; border-radius: 5px; overflow: hidden; border: 1px solid #cbd5e1; font-size: 7.1pt; text-align: center; margin: 5px 0; }
+  .wf-bar > div { padding: 7px 4px; }
+  p { margin: 0 0 4px; color: var(--ink-2); font-size: 7.6pt; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="hero-header">
+    <div class="hero-badge">项目执行摘要 · 供合作伙伴评估（v3.0 硬件外观与 13 针 4 组混合架构更新）</div>
+    <h1 class="hero-title">ACS Field Tester（门禁现场诊断仪）</h1>
+    <p class="hero-sub">型号 <code>ACS FT-1.0</code> · 门禁行业的“福禄克（Fluke）”· 13 针 4 组可插拔端子（WG 并联 + 单口 OSDP 3P + PWR/LOCK 分离 + 底部 USB-C）+ 手机端 App</p>
+    <div class="hero-meta">
+      <span><strong>目标合作伙伴：</strong>Faseen（OEM / 制造 / R&amp;D）</span>
+      <span><strong>潜在美国渠道：</strong>ENFORCER（SECO-LARM）及双层分销</span>
+      <span><strong>试产周期：</strong>2.5–3.5 个月</span>
+      <span><strong>日期：</strong>2026年12月 · v2.0</span>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kl">美国建议零售价（MSRP）</div><div class="kv">$249</div><div class="ks">成交价 $189（低于 $200 企业卡门槛）</div></div>
+    <div class="kpi"><div class="kl">目标到岸成本（Landed）</div><div class="kv">~$45</div><div class="ks">试点 500–1k；量产 2k+ 可压至 ~$35</div></div>
+    <div class="kpi"><div class="kl">合规认证要求</div><div class="kv">FCC Part 15</div><div class="ks">约 $5k–$7k；无需 UL 294 安防认证</div></div>
+    <div class="kpi"><div class="kl">单次上门回本</div><div class="kv">1 次出车</div><div class="ks">美国单次维修出车成本约 $150–$250+</div></div>
+  </div>
+
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">硬件外观与 13 针 4 组混合架构端口定义（ACS FT-1.0）</h2></div>
+  <div class="hw-grid">
+    <img class="hw-photo" src="ACS_Tester_v3.jpeg" alt="ACS Field Tester FT-1.0 工业外观渲染图">
+    <div>
+      <p><strong>无屏幕 + 无锂电池工业外壳：</strong>磨砂黑防摔护角壳体、4 颗内六角螺丝与左下角挂绳扣环，大幅降低 BOM 成本并完全规避锂电池危化品（DG）物流限制。</p>
+      <p><strong>3 颗高亮度 RGB 状态灯 + 蜂鸣器：</strong><code>PWR / BLE</code>（绿·电源与蓝牙）、<code>WG / OSDP</code>（蓝·总线状态）、<code>LOG / ERR</code>（琥珀/白·7天 <code>.ebbx</code> 黑匣子与告警），配备单颗 <code>PAIR / DIAGNOSE</code> 按键。</p>
+      <p><strong>13 针混合接入逻辑：</strong>顶部 <code>WG</code>（6P 并联监听/开漏模拟）+ <code>OSDP</code>（3P 单口三模：Sniff / Controller CP / Reader PD）；底部 <code>PWR</code>（2P 供电）+ <code>LOCK</code>（2P 隔离电锁采样）+ 内凹 <code>USB-C</code>（侧壁全封闭无外凸接口）。</p>
+      <p style="font-size:6.9pt;color:var(--muted);">丝印：<code>MODEL ACS FT-1.0 | DESIGNED FOR FASEEN</code> · <code>7D .EBBX</code> · <code>13-PIN HYBRID · BOTTOM USB-C</code></p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:13%;">方位</th><th style="width:13%;">端口标识</th><th style="width:20%;">端子颜色 / 规格</th><th style="width:22%;">引脚定义（左→右）</th><th style="width:32%;">电气功能说明（5.0 mm 可插拔端子）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>顶部左侧</strong><br><span style="font-size:6.2pt;color:var(--muted);">Wiegand 总线</span></td><td><code>WG</code></td><td><span class="pill p-grn">绿色</span> 6P, 5.0 mm</td><td><code>D0, D1, LED, BUZZ, GND, VDC</code></td><td><code>≥100 kΩ</code> 高阻并联监听 + 开漏 TX 模拟（支持 <code>TX Swap D0↔D1</code> 与 <code>Auto-Invert</code>）+ <code>LED/BUZZ</code> 读写与 <code>V_reader</code> 监测。</td></tr>
+      <tr><td><strong>顶部右侧</strong><br><span style="font-size:6.2pt;color:var(--muted);">OSDP 单口</span></td><td><code>OSDP</code></td><td><span class="pill p-blk">黑色</span> 3P, 5.0 mm</td><td><code>A, B, GND</code></td><td>隔离 RS-485 单端口：支持 <code>Sniff (Hi-Z)</code> 无损监听、<code>Controller (CP)</code> 与 <code>Reader (PD)</code> 模拟，含单路软控 <code>120Ω</code> 终端电阻。</td></tr>
+      <tr><td><strong>底部左侧</strong><br><span style="font-size:6.2pt;color:var(--muted);">主机供电</span></td><td><code>PWR</code></td><td><span class="pill p-org">橙色</span> 2P, 5.0 mm</td><td><code>PWR+, PWR-</code></td><td><code>5–48V DC</code> 测试仪宽压供电输入（含防浪涌、防反接保护）。</td></tr>
+      <tr><td><strong>底部居中</strong><br><span style="font-size:6.2pt;color:var(--muted);">电锁监测</span></td><td><code>LOCK</code></td><td><span class="pill p-yel">黄色</span> 2P, 5.0 mm</td><td><code>LOCK+, LOCK-</code></td><td>独立隔离差分 <code>0–30V AC/DC</code> 电锁电压采样（<code>V_lock</code>，支持 <code>12/24VDC</code> 与 <code>24VAC 60Hz</code> RMS），捕获吸合跌落与 <code>ACM8 PTC / FACP</code> 掉电，拔除不断主机电。</td></tr>
+      <tr><td><strong>底部右侧</strong></td><td><code>USB-C</code></td><td>内凹 USB Type-C</td><td>5V 供电 / 数据</td><td>位于底部右侧（原第二 OSDP 位置），两侧壁全封闭无开口；用于充电宝 5V 供电、固件升级与日志导出。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">解决什么核心痛点？（美国市场现状）</h2></div>
+  <div class="grid-2">
+    <div class="card warn"><div class="ctag">痛点 01 · 物理层接线</div><h4>线序反接 &amp; 缺少 120Ω 终端电阻</h4><p>Wiegand <code>D0/D1</code> 或 RS-485 <code>A/B</code> 反接、终端电阻缺失或双端重复（60Ω），导致间歇性丢卡并被误判为硬件损坏。</p></div>
+    <div class="card fail"><div class="ctag">痛点 02 · OSDP 协议层</div><h4>波特率、地址与密钥（SCBK）不匹配</h4><p>波特率（9600–230400）、PD 地址（0–126）或 SCBK 不一致时，读卡器静默离线并返回晦涩 NAK 错误码。</p></div>
+    <div class="card info"><div class="ctag">痛点 03 · 供电与浪涌</div><h4>启动浪涌造成电源跌落（PSU Sag）</h4><p>大电流电锁或长线压降拉低共享电源（如跌至 9.4V 持续 210ms），造成读卡器在刷卡瞬间欠压重启。</p></div>
+    <div class="card soft"><div class="ctag">痛点 04 · 渠道与售后成本</div><h4>盲猜换件、重复出车与误退货</h4><p>缺乏现场时间戳证据，安装商反复出车（$150–$250+/次）并拆换正常读卡器退货，推高厂商 RMA 成本。</p></div>
+  </div>
+  <div class="foot"><span>ACS Field Tester · 项目执行摘要 v2.0（ACS FT-1.0 · 供 Faseen 评估）</span><span>第 1 页 / 共 3 页</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">核心工作模式与诊断能力（Phase 1 MVP）</h2></div>
+  <div class="grid-3" style="margin-bottom:6px;">
+    <div class="card info"><div class="ctag">模式 01 · Wiegand 无损并联监听</div><h4>Hi-Z “寄生”抓包</h4><p><code>≥100 kΩ</code> 高阻并联接入 <code>WG</code> 监听 <code>D0/D1/LED/BUZZ</code> 与 <code>V_reader</code>，不拉低总线，断电也不影响门禁通行；由 <code>PWR</code>（5–48VDC）或 <code>USB-C</code> 供电。</p></div>
+    <div class="card pass"><div class="ctag">模式 02 · Wiegand 模拟与反接诊断</div><h4>开漏 TX + 自动反相解码</h4><p><code>WG</code> 端口支持开漏 TX 刷卡模拟、<code>TX Swap D0↔D1</code> 线序切换及 <code>Auto-Invert</code> 自动反相解码，并跟踪 <code>LED/BUZZ</code> 反馈。</p></div>
+    <div class="card warn"><div class="ctag">模式 03 · OSDP 单口三模与 SCBK</div><h4>Sniff / Controller (CP) / Reader (PD)</h4><p>并联 <code>Sniff (Hi-Z)</code> 硬件禁用 TX 无损抓包；明文及已知 <code>SCBK</code> 会话实时解码 <code>osdp_RAW</code>；未知密钥自动保持只读电气统计。</p></div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:18%;">功能模块</th><th style="width:49%;">Phase 1 MVP 实时检测与核心能力（2.5–3.5 个月交付）</th><th style="width:33%;">导出 / 留证格式</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Wiegand (WG)</strong></td><td><code>≥100 kΩ</code> 并联监听与开漏 TX 模拟；26/34/37 位自动解码（FC/CN/奇偶校验）；脉宽（20–100µs）、毛刺计数（&lt;20µs）；5V/12V/24V 上拉电平；<code>TX Swap D0↔D1</code>、<code>Auto-Invert</code> 反相识别及 <code>LED/BUZZ</code> 跟踪。</td><td>时间戳刷卡记录、原始帧、奇偶校验、线序极性与反馈状态</td></tr>
+      <tr><td><strong>OSDP v2.2 (3P)</strong></td><td>单口隔离 RS-485 三模（<code>Sniff Hi-Z / Controller CP / Reader PD</code>）；自动扫描波特率（9600–230400）与地址（0–126）；读取 ID/CAP；CRC 误码率与响应延迟；NAK 直译；默认 SC 探测；PRO 版含 <code>OSDP Check</code> 规范检查与 <code>Term Log</code>。</td><td>设备信息、15 秒自动诊断结论、误码/重试统计与 NAK/合规日志</td></tr>
+      <tr><td><strong>电源与电锁跌落 (PWR/LOCK)</strong></td><td>监测 <code>PWR</code>（<code>5–48VDC</code>）、<code>WG VDC</code>（<code>V_reader</code>）及独立隔离差分 <code>LOCK</code>（<code>0–30V AC/DC</code>，含 <code>24VAC 60Hz</code> RMS）；捕获电锁吸合跌落（如 9.4V/210ms）与 <code>ACM8 PTC / FACP</code> 掉电，关联 OSDP <code>NAK 0x05</code>。</td><td><code>V_reader</code> / <code>V_lock</code> 最低电压跌落告警与完整故障时间轴</td></tr>
+      <tr><td><strong>线缆与总线健康</strong></td><td>通断测试（PASS/FAIL）、线间短路检测（引脚矩阵待定）、回路电阻（Ω）；<code>OSDP 3P</code> 软控 120Ω 终端电阻检测（正常 / 缺失 / 双端 60Ω）。</td><td>布线核验清单、实测阻值与终端电阻状态</td></tr>
+      <tr><td><strong>车队 App 与黑匣子</strong></td><td>iOS/Android BLE 配对，多设备密钥链 + HMAC-SHA256 鉴权；7 天 AES-256-GCM 加密 <code>.ebbx</code> 黑匣子（捕获夜间 EMI 偶发故障）；3×RGB 灯 + 蜂鸣器免手提示。</td><td>加密 <code>.ebbx</code> 归档 + AI 就绪 JSONL + 一键 PDF 安装报告（含照片与签名）</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:7pt;color:var(--muted);margin-bottom:6px;"><strong>Phase 2 演进（同 PCB / 同模具纯 OTA）：</strong>Wi-Fi 100 kS/s 实时示波器波形（Scope-View）、自定义 Wiegand 位格式、自定义 SCBK 密钥下发、多机 RS-485 冲突检测，以及选配电流钳与线长/TDR 测距配件。</p>
+
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">美国市场与合作伙伴定价体系（最高至 $249 MSRP）</h2></div>
+  <div class="wf-bar">
+    <div style="background:#1e293b; color:#fff;"><strong>~$45</strong><br><span style="font-size:6.3pt;">试点成本</span></div>
+    <div style="background:#16a34a; color:#fff;"><strong>+$105 毛利空间（扣 TBD 前）</strong><br><span style="font-size:6.3pt;">占批发价 70.0% · 量产 $35 时 +$115 (76.7%)</span></div>
+    <div style="background:#15a3b0; color:#061317;"><strong>+$39</strong><br><span style="font-size:6.3pt;">分销 (~21%)</span></div>
+    <div style="background:#e2e8f0; color:#0f172a;"><strong>+$60</strong><br><span style="font-size:6.3pt;">缓冲 (~24%)</span></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:27%;">价格层级</th><th style="width:15%;">试点 (500–1k)</th><th style="width:15%;">量产 (2k+)</th><th style="width:15%;">占比 / 毛利率</th><th style="width:28%;">说明与渠道作用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. 目标到岸成本（Landed）</strong></td><td>~$45.00</td><td>~$35.00</td><td>18.1% / 14.1%</td><td>含 PCB、双隔离、外壳与测试（待核价）。</td></tr>
+      <tr><td><strong>2. 供应端毛利池</strong></td><td>+$105.00</td><td>+$115.00</td><td>70.0% / 76.7%</td><td>占批发价比例；扣除待定费用前。</td></tr>
+      <tr><td><strong>3. 美国批发价（Wholesale）</strong></td><td>$150.00</td><td>$150.00</td><td>60.2% MSRP</td><td>面向双层分销商与全国目录商供货价。</td></tr>
+      <tr><td><strong>4. 美国分销商毛利</strong></td><td>+$39.00</td><td>+$39.00</td><td>20.6% Street</td><td>保障主流安防分销商约 21% 毛利。</td></tr>
+      <tr><td><strong>5. 目标成交价（Street）</strong></td><td>$189.00</td><td>$189.00</td><td>75.9% MSRP</td><td>低于 $200 企业卡免审批门槛，1 次回本。</td></tr>
+      <tr><td><strong>6. MSRP 缓冲空间</strong></td><td>+$60.00</td><td>+$60.00</td><td>24.1% off MSRP</td><td>预留促销、读卡器套装与折扣空间。</td></tr>
+      <tr><td><strong>7. 建议零售价（MSRP）</strong></td><td><strong>$249.00</strong></td><td><strong>$249.00</strong></td><td><strong>100.0%</strong></td><td>美国市场公开标价上限。</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>商务条款说明（TBD）：</strong>成本基准（~$45 / ~$35）与美国价格阶梯（$150 / $189 / $249）为目标规划值；关于 NRE 研发费用、里程碑、单台版税/授权费、品牌归属、区域独家、Phase 2 订阅分成、MOQ 与贸易条款（Incoterms）均为 <strong>TBD（待协商）</strong>。
+  </div>
+  <div class="foot"><span>ACS Field Tester · 项目执行摘要 v2.0（ACS FT-1.0 · 供 Faseen 评估）</span><span>第 2 页 / 共 3 页</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">美国年度销量与毛利池测算（扣除待定费用前）</h2></div>
+  <table>
+    <thead><tr><th style="width:27%;">年度销量情景</th><th style="width:16%;">批发总收入 ($150)</th><th style="width:17%;">到岸总成本</th><th style="width:17%;">供应端毛利池*</th><th style="width:23%;">备注</th></tr></thead>
+    <tbody>
+      <tr><td><strong>500 台（试点 / 细分 SKU）</strong></td><td>$75,000</td><td>$22,500 (@$45)</td><td>$52,500</td><td>FCC Part 15 约 $5k–$7k（一次性）</td></tr>
+      <tr><td><strong>2,000 台（目录常规款）</strong></td><td>$300,000</td><td>$70,000 (@$35)</td><td>$230,000</td><td>按 $45 成本计：$210,000 毛利池</td></tr>
+      <tr><td><strong>5,000 台（套装 + 欧美拓展）</strong></td><td>$750,000</td><td>$175,000 (@$35)</td><td>$575,000</td><td>按 $45 成本计：$525,000 毛利池</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:6.9pt;color:var(--muted);">*毛利池 = 批发收入 − 到岸成本，未扣除 NRE、版税/授权费、FCC 认证及运营费用；相关商务分配均待双方协商确定。</p>
+
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">竞品价格对比（美国市场）</h2></div>
+  <table>
+    <thead><tr><th style="width:24%;">对比项</th><th style="width:22%;">Cypress OTT-2100</th><th style="width:24%;">Cypress WDG-6112</th><th style="width:30%;">ACS Field Tester (FT-1.0)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>美国售价 / MSRP</strong></td><td>$152</td><td>$303 – $391</td><td class="hl">$189 Street / $249 MSRP</td></tr>
+      <tr><td><strong>产品形态</strong></td><td>基础手持（仅 COMSET）</td><td>USB 适配器（需连电脑）</td><td class="hl">BLE 13 针混合分析仪 + iOS/Android App</td></tr>
+      <tr><td><strong>核心能力覆盖</strong></td><td>无 Wiegand / 无电源监测</td><td>仅 PC 只读，无跌落/120Ω</td><td class="hl">WG+OSDP 三模 + 跌落 + 7天黑匣子 + PDF</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">PCB 前待确认硬件 TBD（与 Faseen 对齐）</h2></div>
+  <table>
+    <thead><tr><th style="width:27%;">待确认硬件项</th><th style="width:73%;">需敲定的工程细节</th></tr></thead>
+    <tbody>
+      <tr><td><strong>端子间距与型号</strong></td><td>确认精确间距 <code>5.0 mm</code> 还是 <code>5.08 mm</code>（欧美 Phoenix/Degson 标准）及配套插头料号。</td></tr>
+      <tr><td><strong>供电输入范围</strong></td><td><code>PWR</code> 确认仅 <code>5–48V DC</code>（<code>LOCK</code> 差分采样已支持 <code>0–30V AC/DC</code> 含 <code>24VAC 60Hz</code> RMS），还是 <code>PWR</code> 也增加整流桥兼容 <code>24V AC</code> 供电。</td></tr>
+      <tr><td><strong>免 Bypass 继电器</strong></td><td>采用单口 <code>Sniff (Hi-Z)</code> 并联监听（TX 硬件关断）后，<code>WG</code> 与 <code>OSDP</code> 均无需串联切入，测试仪断电不影响门禁通行，BOM 无需 NC 直通继电器。</td></tr>
+      <tr><td><strong>120Ω 终端与电气隔离</strong></td><td><code>OSDP 3P</code> 单路软控 120Ω 终端电阻（Sniff 默认关闭）；隔离耐压（1–2.5 kVrms）与无源状态 <code>D0/D1</code> 防反灌。</td></tr>
+      <tr><td><strong>早期草案信号取舍</strong></td><td>确认 <code>LOCK</code>（2P 黄色差分 <code>0–30V AC/DC</code>）已纳入 13 针 FT-1.0 壳体；<code>REX / DPS</code> 与电流钳不纳入主机，规划为 BLE 扩展配件。</td></tr>
+      <tr><td><strong>Phase 2 Wi-Fi SoC 选型</strong></td><td>若 Phase 2 的 100 kS/s Wi-Fi 示波器不换 PCB，首版 BOM 需直接锁定 BLE + Wi-Fi 双模芯片（如 ESP32-S3 级）。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">待协商商务事项（TBD）与下一步建议</h2></div>
+  <table>
+    <thead><tr><th style="width:27%;">待定事项（TBD）</th><th style="width:73%;">需与 Faseen 对齐的核心内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>NRE 研发与模具费用</strong></td><td>研发分工、里程碑节点及 13 针外壳模具/测试夹具投入归属。</td></tr>
+      <tr><td><strong>单台版税 / 授权模式</strong></td><td>固定单台授权费、阶梯降费或混合分成方案（在 +$105–$115/台毛利池内安排）。</td></tr>
+      <tr><td><strong>品牌归属与知识产权</strong></td><td>外壳/PCB/固件/App 知识产权归属，以及白牌或联合品牌方式。</td></tr>
+      <tr><td><strong>MOQ、贸易与售后条款</strong></td><td>起订量、EXW/FOB/DDP 条款、交期、质保期限与 RMA 支持分工。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="margin-top:6px;">
+    <div class="card info"><div class="ctag">STEP 01 · 技术与成本核价</div><h4>确认 13 针 BOM 与合作模式</h4><p>对齐上述硬件 TBD 与 DFM 可行性，确认 ~$45 试点 / ~$35 量产到岸成本及 OEM/R&amp;D 合作结构。</p></div>
+    <div class="card pass"><div class="ctag">STEP 02 · 样机验证与试产启动</div><h4>联调实测并推进 FCC</h4><p>实测 <code>PWR + LOCK + WG + OSDP 3P + BLE + .ebbx</code> 样机，敲定 TBD 后启动 2.5–3.5 个月试产。</p></div>
+  </div>
+
+  <div class="callout" style="margin-top:7px;">
+    <strong>配套文档清单：</strong><code>ACS_Field_Tester_Project_Vision_Faseen_v3.pdf</code> · <code>ACS_Field_Tester_Executive_Summary_ZH_Faseen_v2.pdf</code> · <code>ACS_Field_Tester_Port_Spec_v1.md</code> · <code>ENFORCER_Field_Tester_—_US_Market___Taiwan_OEM_Partner_Dos.html</code> · <code>ACS_Tester_v3.jpeg</code>
+  </div>
+  <div class="foot"><span>ACS Field Tester · 项目执行摘要 v2.0（ACS FT-1.0 · 供 Faseen 评估）</span><span>第 3 页 / 共 3 页</span></div>
+</section>
+
+</body>
+</html>

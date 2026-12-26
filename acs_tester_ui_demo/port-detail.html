@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Port Telemetry &amp; Settings</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <style>
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .detail-header__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .live-chart-wrap {
+      width: 100%;
+      height: 144px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-box__label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-box__val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title" id="sb-title">Port Telemetry</h2>
+        <p class="demo-panel__desc">Live real-time waveform, MIN/AVG/MAX capture, and terminal-specific thresholds for <span class="mono">FT-1.0_SN4092</span>.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link is-active" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>4. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>5. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>6. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>7. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Port Telemetry and Settings">
+      <div class="phone-notch">
+        <span>09:45</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE · 500 Hz</span>
+      </div>
+
+      <header class="detail-header">
+        <div class="detail-header__left">
+          <a href="dashboard.html" class="back-btn" aria-label="Back to Auto-Diagnose">←</a>
+          <div style="min-width: 0;">
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.2;" id="port-title">V_reader (WG)</div>
+            <div class="mono" style="font-size: 10px; color: var(--text-secondary);" id="port-subtitle">WG 6P Parallel · +V / GND Hi-Z</div>
+          </div>
+        </div>
+        <span class="pill pill--ok" id="port-badge">NOMINAL</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Live Chart Card -->
+        <section class="card card--compact" id="chart-card" style="border-left: 3px solid var(--led-cyan);">
+          <div class="kv-row" style="align-items: flex-start;">
+            <div>
+              <div class="telemetry-cell__label" id="live-label">LIVE TELEMETRY</div>
+              <div class="mono" style="font-size: 24px; font-weight: 700; color: var(--text-primary); line-height: 1.15; margin-top: 2px;" id="live-reading">12.18 V</div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+              <button type="button" class="pill pill--button is-active" id="btn-tf-10s">10s</button>
+              <button type="button" class="pill pill--button" id="btn-tf-1m">1m</button>
+              <button type="button" class="pill pill--button" id="btn-pause">Pause</button>
+            </div>
+          </div>
+
+          <div class="live-chart-wrap">
+            <svg id="live-svg" viewBox="0 0 320 140" width="100%" height="100%" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.32" id="grad-top" />
+                  <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.02" id="grad-bot" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="35" x2="320" y2="35" stroke="#1E293B" stroke-dasharray="3 3" />
+              <line x1="0" y1="70" x2="320" y2="70" stroke="#1E293B" stroke-dasharray="3 3" />
+              <line x1="0" y1="105" x2="320" y2="105" stroke="#1E293B" stroke-dasharray="3 3" />
+              <polygon id="live-area" fill="url(#areaGrad)" points="" />
+              <polyline id="live-line" fill="none" stroke="#06B6D4" stroke-width="2.2" stroke-linejoin="round" points="" />
+            </svg>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-box__label">MIN</div>
+              <div class="stat-box__val" id="stat-min">11.85 V</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__label">AVG</div>
+              <div class="stat-box__val" id="stat-avg">12.14 V</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box__label">MAX</div>
+              <div class="stat-box__val" id="stat-max">12.24 V</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Port Settings Card -->
+        <section class="card card--compact" id="port-settings-card">
+          <div class="kv-row">
+            <h2 class="section-title">Port Configuration</h2>
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);" id="cfg-terminal">WG 6P</span>
+          </div>
+          <div id="settings-body" style="display: flex; flex-direction: column; gap: var(--space-2);"></div>
+        </section>
+
+        <!-- Black-Box Error Rules Card -->
+        <section class="card card--compact" id="blackbox-rules-card">
+          <div class="kv-row">
+            <h2 class="section-title">Black-Box Error Rules (.ebbx)</h2>
+            <span class="pill pill--warn" style="font-size: 10px;">FAULT TRIGGER</span>
+          </div>
+          <div id="bb-rules-body" style="display: flex; flex-direction: column; gap: var(--space-2);"></div>
+          <button type="button" id="save-port-btn" class="btn btn--primary btn--full">Save Port &amp; Black-Box Rules</button>
+        </section>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawCh = params.get('ch');
+      const ch = rawCh === 'vlock' ? 'vlock' : rawCh === 'vpwr' ? 'vpwr' : 'vreader';
+
+      const portTitle = document.getElementById('port-title');
+      const portSub = document.getElementById('port-subtitle');
+      const portBadge = document.getElementById('port-badge');
+      const sbTitle = document.getElementById('sb-title');
+      const chartCard = document.getElementById('chart-card');
+      const liveLabel = document.getElementById('live-label');
+      const liveReading = document.getElementById('live-reading');
+      const liveLine = document.getElementById('live-line');
+      const liveArea = document.getElementById('live-area');
+      const gradTop = document.getElementById('grad-top');
+      const gradBot = document.getElementById('grad-bot');
+      const statMin = document.getElementById('stat-min');
+      const statAvg = document.getElementById('stat-avg');
+      const statMax = document.getElementById('stat-max');
+      const cfgTerminal = document.getElementById('cfg-terminal');
+      const settingsBody = document.getElementById('settings-body');
+      const bbRulesBody = document.getElementById('bb-rules-body');
+      const saveBtn = document.getElementById('save-port-btn');
+
+      const btn10s = document.getElementById('btn-tf-10s');
+      const btn1m = document.getElementById('btn-tf-1m');
+      const btnPause = document.getElementById('btn-pause');
+
+      let paused = false;
+      let windowSize = 32;
+      let samples = [];
+
+      const PORT_META = {
+        vpwr: {
+          title: 'V_pwr (PWR 2P)',
+          sub: 'PWR 2P Aux Input · 5–48V DC',
+          terminal: 'PWR 2P',
+          color: '#F97316'
+        },
+        vreader: {
+          title: 'V_reader (WG)',
+          sub: 'WG 6P Parallel · +V / GND Hi-Z',
+          terminal: 'WG 6P',
+          color: '#06B6D4'
+        },
+        vlock: {
+          title: 'V_lock (LOCK 2P)',
+          sub: 'LOCK 2P Differential · 0–30V AC/DC',
+          terminal: 'LOCK 2P',
+          color: '#EAB308'
+        }
+      };
+
+      const meta = PORT_META[ch];
+      portTitle.textContent = meta.title;
+      portSub.textContent = meta.sub;
+      sbTitle.textContent = meta.title;
+      cfgTerminal.textContent = meta.terminal;
+      chartCard.style.borderLeftColor = meta.color;
+      liveLabel.style.color = meta.color;
+      liveLine.setAttribute('stroke', meta.color);
+      gradTop.setAttribute('stop-color', meta.color);
+      gradBot.setAttribute('stop-color', meta.color);
+
+      function getBaseVoltage() {
+        const s = ACSStore.loadState();
+        if (ch === 'vpwr') {
+          const pNom = s.pwrNominal || '12V';
+          return pNom === '48V' ? 48.1 : pNom === '24V' ? 24.15 : 13.82;
+        }
+        if (ch === 'vreader') {
+          const mode = (s.wgConfig && s.wgConfig.pullUpMode) || '12V';
+          return mode === '5V' ? 5.04 : mode === '24V' ? 24.05 : 12.18;
+        }
+        if (s.scenario === 'sag') return 9.4;
+        return s.lockMode === '24VAC' ? 24.3 : 24.1;
+      }
+
+      function seedSamples() {
+        const base = getBaseVoltage();
+        samples = [];
+        for (let i = 0; i < windowSize; i += 1) {
+          const jitter = (Math.sin(i * 0.5) * 0.06) + ((Math.random() - 0.5) * 0.05);
+          samples.push(Number((base + jitter).toFixed(2)));
+        }
+      }
+
+      function renderChart() {
+        const minV = Math.min(...samples);
+        const maxV = Math.max(...samples);
+        const avgV = samples.reduce((a, b) => a + b, 0) / samples.length;
+        const latest = samples[samples.length - 1];
+
+        const s = ACSStore.loadState();
+        const unit = ch === 'vlock' && s.lockMode === '24VAC' ? 'VAC' : 'V';
+        liveReading.textContent = `${latest.toFixed(2)} ${unit}`;
+        statMin.textContent = `${minV.toFixed(2)} ${unit}`;
+        statAvg.textContent = `${avgV.toFixed(2)} ${unit}`;
+        statMax.textContent = `${maxV.toFixed(2)} ${unit}`;
+
+        if (ch === 'vlock' && s.scenario === 'sag') {
+          portBadge.className = 'pill pill--warn';
+          portBadge.textContent = 'SAG ALERT';
+        } else {
+          portBadge.className = 'pill pill--ok';
+          portBadge.textContent = 'NOMINAL';
+        }
+
+        const lo = Math.max(0, minV - 0.8);
+        const hi = maxV + 0.8;
+        const span = Math.max(0.5, hi - lo);
+        const pts = samples.map((v, idx) => {
+          const x = (idx / Math.max(1, samples.length - 1)) * 320;
+          const y = 126 - ((v - lo) / span) * 108;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        liveLine.setAttribute('points', pts.join(' '));
+        liveArea.setAttribute('points', `0,140 ${pts.join(' ')} 320,140`);
+      }
+
+      function bindSeg(container, sel) {
+        container.querySelectorAll(`${sel} button`).forEach((btn) => {
+          btn.onclick = () => {
+            container.querySelectorAll(`${sel} button`).forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+          };
+        });
+      }
+
+      function renderSettings() {
+        const s = ACSStore.loadState();
+        if (ch === 'vpwr') {
+          const pNom = s.pwrNominal || '12V';
+          const revGuard = s.pwrReverseGuard !== false;
+          const bbRec = s.pwrBbRec !== false;
+          const uvThresh = s.pwrUvThresh || '11.2';
+          const ovThresh = s.pwrOvThresh || '15.2';
+          const bbDur = s.pwrBbDur || '50';
+          settingsBody.innerHTML = `
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Nominal Aux Rail (5–48V)</div>
+              <div class="segmented" id="pwr-rail-seg">
+                <button type="button" class="segmented__btn ${pNom === '12V' ? 'is-active' : ''}" data-val="12V">12V</button>
+                <button type="button" class="segmented__btn ${pNom === '24V' ? 'is-active' : ''}" data-val="24V">24V</button>
+                <button type="button" class="segmented__btn ${pNom === '48V' ? 'is-active' : ''}" data-val="48V">48V</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">Reverse Polarity Guard</div>
+                <div class="list-row__sub">Hardware MOSFET protection up to ±48V</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-pwr-rev" ${revGuard ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+          `;
+          bbRulesBody.innerHTML = `
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">Record Faults to .ebbx</div>
+                <div class="list-row__sub">Log 500Hz oscillogram on Aux rail fault</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-bb-rec" ${bbRec ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+            <div class="btn-row">
+              <div class="field">
+                <label class="field__label" for="cfg-pwr-uv">Undervoltage (&lt; V)</label>
+                <input id="cfg-pwr-uv" class="input mono" type="number" step="0.1" value="${uvThresh}" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="cfg-pwr-ov">Overvoltage (&gt; V)</label>
+                <input id="cfg-pwr-ov" class="input mono" type="number" step="0.1" value="${ovThresh}" />
+              </div>
+            </div>
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Min Fault Duration (Debounce)</div>
+              <div class="segmented" id="bb-dur-seg">
+                <button type="button" class="segmented__btn ${bbDur === '10' ? 'is-active' : ''}" data-val="10">10 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '50' ? 'is-active' : ''}" data-val="50">50 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '200' ? 'is-active' : ''}" data-val="200">200 ms</button>
+              </div>
+            </div>
+          `;
+          bindSeg(settingsBody, '#pwr-rail-seg');
+          bindSeg(bbRulesBody, '#bb-dur-seg');
+        } else if (ch === 'vreader') {
+          const pull = (s.wgConfig && s.wgConfig.pullUpMode) || '12V';
+          const int5 = !!(s.wgConfig && s.wgConfig.internal5VPullUp);
+          const bbRec = s.wgBbRec !== false;
+          const sagThresh = (s.wgConfig && s.wgConfig.vreaderSagThresh) || '10.8';
+          const rippleMax = s.wgRippleMax || '250';
+          const bbDur = s.wgBbDur || '20';
+          settingsBody.innerHTML = `
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Nominal Reader Rail</div>
+              <div class="segmented" id="wg-rail-seg">
+                <button type="button" class="segmented__btn ${pull === '5V' ? 'is-active' : ''}" data-val="5V">5V</button>
+                <button type="button" class="segmented__btn ${pull === '12V' ? 'is-active' : ''}" data-val="12V">12V</button>
+                <button type="button" class="segmented__btn ${pull === '24V' ? 'is-active' : ''}" data-val="24V">24V</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">Internal 5V Pull-Up</div>
+                <div class="list-row__sub">Bias D0/D1 for open-collector bench test</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-int5" ${int5 ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+          `;
+          bbRulesBody.innerHTML = `
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">Record Faults to .ebbx</div>
+                <div class="list-row__sub">Capture brownout &amp; ripple spikes on WG +V</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-bb-rec" ${bbRec ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+            <div class="btn-row">
+              <div class="field">
+                <label class="field__label" for="cfg-wg-sag">Brownout (&lt; V)</label>
+                <input id="cfg-wg-sag" class="input mono" type="number" step="0.1" value="${sagThresh}" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="cfg-wg-rip">Ripple (&gt; mVpp)</label>
+                <input id="cfg-wg-rip" class="input mono" type="number" step="10" value="${rippleMax}" />
+              </div>
+            </div>
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Min Fault Duration (Debounce)</div>
+              <div class="segmented" id="bb-dur-seg">
+                <button type="button" class="segmented__btn ${bbDur === '10' ? 'is-active' : ''}" data-val="10">10 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '20' ? 'is-active' : ''}" data-val="20">20 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '100' ? 'is-active' : ''}" data-val="100">100 ms</button>
+              </div>
+            </div>
+          `;
+          bindSeg(settingsBody, '#wg-rail-seg');
+          bindSeg(bbRulesBody, '#bb-dur-seg');
+        } else {
+          const lMode = s.lockMode || 'DC';
+          const lockType = s.lockType || 'Fail-Safe';
+          const facpHold = s.facpHoldOff !== false;
+          const sagThresh = s.vlockSagThresh || '18.5';
+          const dropMax = s.vlockDropMax || '3.0';
+          const bbDur = s.lockBbDur || '50';
+          const ebbxSag = s.ebbxRecording !== false;
+          settingsBody.innerHTML = `
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Lock Supply Type</div>
+              <div class="segmented" id="lock-type-seg">
+                <button type="button" class="segmented__btn ${lockType === 'Always-On' ? 'is-active' : ''}" data-val="Always-On">Always-On</button>
+                <button type="button" class="segmented__btn ${lockType === 'Fail-Safe' ? 'is-active' : ''}" data-val="Fail-Safe">Fail-Safe</button>
+                <button type="button" class="segmented__btn ${lockType === 'Fail-Secure' ? 'is-active' : ''}" data-val="Fail-Secure">Fail-Secure</button>
+              </div>
+            </div>
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Measurement Mode</div>
+              <div class="segmented" id="lock-mode-seg">
+                <button type="button" class="segmented__btn ${lMode === 'DC' ? 'is-active' : ''}" data-val="DC">Auto DC</button>
+                <button type="button" class="segmented__btn ${lMode === '24VAC' ? 'is-active' : ''}" data-val="24VAC">24VAC RMS</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">FACP 0V Hold-Off</div>
+                <div class="list-row__sub">Suppress fault when Fire Alarm drops 0V</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-facp" ${facpHold ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+          `;
+          bbRulesBody.innerHTML = `
+            <div class="toggle-row">
+              <div>
+                <div class="list-row__title">Record Sag Faults to .ebbx</div>
+                <div class="list-row__sub">Auto-capture 500Hz oscillogram on strike dip</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-ebbx" ${ebbxSag ? 'checked' : ''} />
+                <span class="toggle__track"></span>
+              </label>
+            </div>
+            <div class="btn-row">
+              <div class="field">
+                <label class="field__label" for="cfg-lock-sag">Strike Sag (&lt; V)</label>
+                <input id="cfg-lock-sag" class="input mono" type="number" step="0.5" value="${sagThresh}" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="cfg-lock-drop">Max Drop (ΔV)</label>
+                <input id="cfg-lock-drop" class="input mono" type="number" step="0.5" value="${dropMax}" />
+              </div>
+            </div>
+            <div>
+              <div class="field__label" style="margin-bottom: 6px;">Min Sag Duration (Debounce)</div>
+              <div class="segmented" id="bb-dur-seg">
+                <button type="button" class="segmented__btn ${bbDur === '10' ? 'is-active' : ''}" data-val="10">10 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '50' ? 'is-active' : ''}" data-val="50">50 ms</button>
+                <button type="button" class="segmented__btn ${bbDur === '200' ? 'is-active' : ''}" data-val="200">200 ms</button>
+              </div>
+            </div>
+          `;
+          bindSeg(settingsBody, '#lock-type-seg');
+          bindSeg(settingsBody, '#lock-mode-seg');
+          bindSeg(bbRulesBody, '#bb-dur-seg');
+        }
+      }
+
+      saveBtn.onclick = () => {
+        const activeDur = bbRulesBody.querySelector('#bb-dur-seg button.is-active');
+        const durVal = activeDur ? activeDur.getAttribute('data-val') : '50';
+        if (ch === 'vpwr') {
+          const activePwr = settingsBody.querySelector('#pwr-rail-seg button.is-active');
+          const pwrNominal = activePwr ? activePwr.getAttribute('data-val') : '12V';
+          const pwrReverseGuard = document.getElementById('cfg-pwr-rev').checked;
+          const pwrBbRec = document.getElementById('cfg-bb-rec').checked;
+          const pwrUvThresh = document.getElementById('cfg-pwr-uv').value;
+          const pwrOvThresh = document.getElementById('cfg-pwr-ov').value;
+          ACSStore.updateState((s) => {
+            s.pwrNominal = pwrNominal;
+            s.pwrReverseGuard = pwrReverseGuard;
+            s.pwrBbRec = pwrBbRec;
+            s.pwrUvThresh = pwrUvThresh;
+            s.pwrOvThresh = pwrOvThresh;
+            s.pwrBbDur = durVal;
+            return s;
+          });
+        } else if (ch === 'vreader') {
+          const activeRail = settingsBody.querySelector('#wg-rail-seg button.is-active');
+          const pullUpMode = activeRail ? activeRail.getAttribute('data-val') : '12V';
+          const internal5VPullUp = document.getElementById('cfg-int5').checked;
+          const wgBbRec = document.getElementById('cfg-bb-rec').checked;
+          const vreaderSagThresh = document.getElementById('cfg-wg-sag').value;
+          const wgRippleMax = document.getElementById('cfg-wg-rip').value;
+          ACSStore.updateState((s) => {
+            s.wgConfig.pullUpMode = pullUpMode;
+            s.wgConfig.internal5VPullUp = internal5VPullUp;
+            s.wgBbRec = wgBbRec;
+            s.wgConfig.vreaderSagThresh = vreaderSagThresh;
+            s.wgRippleMax = wgRippleMax;
+            s.wgBbDur = durVal;
+            return s;
+          });
+        } else {
+          const activeType = settingsBody.querySelector('#lock-type-seg button.is-active');
+          const activeMode = settingsBody.querySelector('#lock-mode-seg button.is-active');
+          const lockType = activeType ? activeType.getAttribute('data-val') : 'Fail-Safe';
+          const lockMode = activeMode ? activeMode.getAttribute('data-val') : 'DC';
+          const facpHoldOff = document.getElementById('cfg-facp').checked;
+          const ebbxRecording = document.getElementById('cfg-ebbx').checked;
+          const vlockSagThresh = document.getElementById('cfg-lock-sag').value;
+          const vlockDropMax = document.getElementById('cfg-lock-drop').value;
+          ACSStore.updateState((s) => {
+            s.lockType = lockType;
+            s.lockMode = lockMode;
+            s.facpHoldOff = facpHoldOff;
+            s.ebbxRecording = ebbxRecording;
+            s.vlockSagThresh = vlockSagThresh;
+            s.vlockDropMax = vlockDropMax;
+            s.lockBbDur = durVal;
+            return s;
+          });
+        }
+        seedSamples();
+        renderChart();
+        ACSStore.showToast(`${meta.title} & Black-Box rules saved`);
+      };
+
+      btn10s.onclick = () => {
+        windowSize = 32;
+        btn10s.classList.add('is-active');
+        btn1m.classList.remove('is-active');
+        seedSamples();
+        renderChart();
+      };
+
+      btn1m.onclick = () => {
+        windowSize = 60;
+        btn1m.classList.add('is-active');
+        btn10s.classList.remove('is-active');
+        seedSamples();
+        renderChart();
+      };
+
+      btnPause.onclick = () => {
+        paused = !paused;
+        btnPause.textContent = paused ? 'Resume' : 'Pause';
+        btnPause.classList.toggle('is-active', paused);
+      };
+
+      window.addEventListener('acs:statechange', () => {
+        seedSamples();
+        renderChart();
+        renderSettings();
+      });
+
+      seedSamples();
+      renderChart();
+      renderSettings();
+
+      setInterval(() => {
+        if (paused) return;
+        const base = getBaseVoltage();
+        const nextVal = Number((base + (Math.random() - 0.5) * 0.14).toFixed(2));
+        samples.push(nextVal);
+        if (samples.length > windowSize) samples.shift();
+        renderChart();
+      }, 900);
+    })();
+  </script>
+</body>
+</html>

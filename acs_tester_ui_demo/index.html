@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — My FT-1.0 BLE Connect</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <!-- External Simulator Sidebar -->
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">BLE State</span>
+        <h2 class="demo-panel__title">Connection Simulator</h2>
+        <p class="demo-panel__desc">Test BLE scan, connection handshake, or out-of-range states.</p>
+        <div class="demo-btn-group" id="ble-sim-group">
+          <button type="button" class="demo-chip is-active" data-ble="found">Found</button>
+          <button type="button" class="demo-chip" data-ble="scanning">Scanning</button>
+          <button type="button" class="demo-chip" data-ble="empty">Not Found</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link is-active" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>4. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>5. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>6. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>7. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Phone Mockup (375x760) -->
+    <main class="phone-frame" aria-label="ACS Field Tester Mobile App">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <!-- Persistent Hardware Telemetry Header -->
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">LOCAL BLE</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <div class="status-banner status-banner--info" id="ble-banner" role="status">
+          <div class="status-banner__lead">
+            <span class="pulse-dot"></span>
+            <span class="status-banner__text" id="ble-banner-text">FT-1.0_SN4092 found · Ready to connect</span>
+          </div>
+          <span class="pill pill--cyan" id="ble-rssi-pill">-52 dBm</span>
+        </div>
+
+        <!-- Radar BLE Scan & Connect (Borderless, Centered) -->
+        <section style="margin: auto 0; background: transparent; border: none; box-shadow: none; padding: 0; display: flex; flex-direction: column; align-items: center;">
+          <div class="radar-box">
+            <div class="radar-rings" aria-hidden="true">
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__core">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>
+                </svg>
+              </div>
+            </div>
+            <div id="dongle-info">
+              <div style="font-size: 17px; font-weight: 700;">ACS FT-1.0 (SN4092)</div>
+              <div class="mono" id="dongle-meta" style="font-size: 11px; color: var(--text-secondary); margin-top: 3px;">
+                FW v1.0.2 · Paired via HMAC-SHA256
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Connection Handshake Log (Visible during emulation) -->
+        <section class="card card--compact" id="ble-log-card" style="display:none;flex-direction:column;gap:6px;">
+          <div class="section-header">
+            <span class="section-title">BLE Handshake</span>
+            <span class="mono" id="ble-step-pct" style="font-size:11px;color:var(--accent-cyan);">0%</span>
+          </div>
+          <div class="mono" id="ble-log-text" style="font-size:11px;color:var(--text-secondary);">Idle</div>
+        </section>
+      </div>
+
+      <div style="flex-shrink: 0; padding: var(--space-3); border-top: 1px solid var(--border-subtle); background: rgba(18, 24, 33, 0.96); display: flex; flex-direction: column; gap: var(--space-2);">
+        <div class="btn-row">
+          <button type="button" id="btn-scan" class="btn btn--secondary">
+            Scan BLE
+          </button>
+          <button type="button" id="btn-connect" class="btn btn--primary">
+            Connect →
+          </button>
+        </div>
+
+        <button type="button" id="btn-locate" class="btn btn--secondary btn--full">
+          Locate Dongle (Beep 3× &amp; Flash LEDs)
+        </button>
+      </div>
+
+      <div id="app-toast" class="toast" style="bottom: 124px;" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const scanBtn = document.getElementById('btn-scan');
+      const connectBtn = document.getElementById('btn-connect');
+      const locateBtn = document.getElementById('btn-locate');
+      const banner = document.getElementById('ble-banner');
+      const bannerText = document.getElementById('ble-banner-text');
+      const rssiPill = document.getElementById('ble-rssi-pill');
+      const dongleInfo = document.getElementById('dongle-info');
+      const logCard = document.getElementById('ble-log-card');
+      const logText = document.getElementById('ble-log-text');
+      const stepPct = document.getElementById('ble-step-pct');
+
+      let busy = false;
+
+      function setBleState(mode) {
+        document.querySelectorAll('#ble-sim-group [data-ble]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.ble === mode);
+        });
+
+        if (mode === 'scanning') {
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = 'Scanning nearby BLE 5.3…';
+          rssiPill.textContent = 'SCAN';
+          rssiPill.className = 'pill pill--cyan';
+          dongleInfo.innerHTML = '<div style="font-size:16px;font-weight:700;">Scanning for FT-1.0…</div><div class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:3px;">Listening for BLE advertisement</div>';
+          connectBtn.disabled = true;
+          locateBtn.disabled = true;
+        } else if (mode === 'empty') {
+          banner.className = 'status-banner status-banner--warn';
+          bannerText.textContent = 'FT-1.0_SN4092 not found';
+          rssiPill.textContent = 'OFFLINE';
+          rssiPill.className = 'pill pill--warn';
+          dongleInfo.innerHTML = '<div style="font-size:16px;font-weight:700;">No Dongle in Range</div><div class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:3px;">Power via 5–48V bus or USB-C, then tap Scan BLE</div>';
+          connectBtn.disabled = true;
+          locateBtn.disabled = true;
+        } else {
+          const rssi = -48 - Math.floor(Math.random() * 10);
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = 'FT-1.0_SN4092 found · Ready to connect';
+          rssiPill.textContent = `${rssi} dBm`;
+          rssiPill.className = 'pill pill--cyan';
+          dongleInfo.innerHTML = '<div style="font-size:17px;font-weight:700;">ACS FT-1.0 (SN4092)</div><div class="mono" style="font-size:11px;color:var(--text-secondary);margin-top:3px;">FW v1.0.2 · Paired via HMAC-SHA256</div>';
+          connectBtn.disabled = false;
+          locateBtn.disabled = false;
+        }
+      }
+
+      document.querySelectorAll('#ble-sim-group [data-ble]').forEach((btn) => {
+        btn.onclick = () => {
+          if (busy) return;
+          setBleState(btn.dataset.ble);
+        };
+      });
+
+      scanBtn.onclick = () => {
+        if (busy) return;
+        busy = true;
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning…';
+        logCard.style.display = 'none';
+        setBleState('scanning');
+
+        setTimeout(() => {
+          busy = false;
+          scanBtn.disabled = false;
+          scanBtn.textContent = 'Scan BLE';
+          setBleState('found');
+          ACSStore.showToast('Found FT-1.0_SN4092');
+        }, 1200);
+      };
+
+      connectBtn.onclick = () => {
+        if (busy) return;
+        busy = true;
+        scanBtn.disabled = true;
+        connectBtn.disabled = true;
+        locateBtn.disabled = true;
+        logCard.style.display = 'flex';
+
+        const steps = [
+          { pct: '30%', msg: 'Opening GATT link to FT-1.0_SN4092…', text: 'Connecting…', delay: 450 },
+          { pct: '70%', msg: 'Verifying Keychain HMAC-SHA256…', text: 'Authenticating…', delay: 500 },
+          { pct: '100%', msg: 'Connected · Launching 15s Diagnose', text: 'Connected!', delay: 450 }
+        ];
+
+        let i = 0;
+        function next() {
+          if (i >= steps.length) {
+            ACSStore.updateState((s) => {
+              s.device.connected = true;
+              return s;
+            });
+            window.location.href = 'dashboard.html';
+            return;
+          }
+          const st = steps[i++];
+          stepPct.textContent = st.pct;
+          logText.textContent = st.msg;
+          connectBtn.textContent = st.text;
+          bannerText.textContent = st.msg;
+          if (i === steps.length) {
+            banner.className = 'status-banner status-banner--ok';
+          }
+          setTimeout(next, st.delay);
+        }
+        next();
+      };
+
+      locateBtn.onclick = () => {
+        ACSStore.showToast('Sent Locate: 3× Buzzer Beep + RGB Flash on SN4092');
+      };
+
+      setBleState('found');
+    })();
+  </script>
+</body>
+</html>

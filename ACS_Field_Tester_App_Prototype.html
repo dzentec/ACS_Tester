@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS Field Tester (FT-1.0) — Mobile App Interactive Prototype</title>
+  <style>
+    :root {
+      --bg-workbench: #06080B;
+      --bg-obsidian: #0B0F14;
+      --bg-surface: #121821;
+      --bg-elevated: #18202B;
+      --bg-input: #0E131B;
+      --border-subtle: #263244;
+      --border-strong: #374863;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --led-green: #10B981;
+      --led-green-dim: rgba(16, 185, 129, 0.14);
+      --led-cyan: #06B6D4;
+      --led-cyan-dim: rgba(6, 182, 212, 0.14);
+      --led-amber: #F59E0B;
+      --led-amber-dim: rgba(245, 158, 11, 0.15);
+      --status-fault: #EF4444;
+      --status-fault-dim: rgba(239, 68, 68, 0.15);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-workbench);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 32px;
+      gap: 16px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* External Workbench Controls */
+    .workbench-bar {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .workbench-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .workbench-title h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .workbench-title span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .phase-switcher {
+      display: inline-flex;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .phase-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .phase-btn.active {
+      background: var(--led-cyan);
+      color: #041014;
+    }
+
+    .scenario-strip {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .scen-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .scen-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .scen-btn.active-pass { border-color: var(--led-green); color: var(--led-green); background: var(--led-green-dim); }
+    .scen-btn.active-warn { border-color: var(--led-amber); color: var(--led-amber); background: var(--led-amber-dim); }
+    .scen-btn.active-fail { border-color: var(--status-fault); color: var(--status-fault); background: var(--status-fault-dim); }
+
+    /* 390x844 Mobile Device Frame */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: var(--bg-obsidian);
+      border: 2px solid #2A3547;
+      border-radius: 36px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* OS Status Notch */
+    .os-bar {
+      height: 28px;
+      padding: 6px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-obsidian);
+      flex-shrink: 0;
+    }
+
+    /* Persistent Hardware Telemetry Header */
+    .hw-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dongle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .ble-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--led-green);
+      box-shadow: 0 0 6px var(--led-green);
+    }
+
+    .led-mirror {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .led-dot.green { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
+    .led-dot.cyan { background: var(--led-cyan); box-shadow: 0 0 6px var(--led-cyan); }
+    .led-dot.amber { background: var(--led-amber); box-shadow: 0 0 6px var(--led-amber); }
+    .led-dot.red { background: var(--status-fault); box-shadow: 0 0 6px var(--status-fault); }
+
+    .badge-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .pill-green { background: var(--led-green-dim); color: var(--led-green); border-color: rgba(16,185,129,0.3); }
+    .pill-cyan { background: var(--led-cyan-dim); color: var(--led-cyan); border-color: rgba(6,182,212,0.3); }
+    .pill-amber { background: var(--led-amber-dim); color: var(--led-amber); border-color: rgba(245,158,11,0.3); }
+    .pill-red { background: var(--status-fault-dim); color: var(--status-fault); border-color: rgba(239,68,68,0.35); }
+    .pill-neutral { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-subtle); }
+
+    /* Main Scrollable Content */
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-subtle) transparent;
+    }
+
+    .screen-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .screen-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .metric-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-box .k { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; }
+    .metric-box .v { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .metric-box .v.lg { font-size: 20px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+      min-height: 38px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--led-green); color: #03150E; }
+    .btn-cyan { background: var(--led-cyan); color: #041317; }
+    .btn-amber { background: var(--led-amber); color: #191002; }
+    .btn-secondary { background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary); }
+    .btn-sm { min-height: 30px; padding: 4px 9px; font-size: 11px; }
+    .btn-block { width: 100%; }
+
+    /* Segmented Toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-toggle.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--led-cyan);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 1px solid;
+    }
+
+    .alert-box.fault { background: var(--status-fault-dim); border-color: rgba(239,68,68,0.4); color: #FCA5A5; }
+    .alert-box.warn { background: var(--led-amber-dim); border-color: rgba(245,158,11,0.4); color: #FDE68A; }
+    .alert-box.pass { background: var(--led-green-dim); border-color: rgba(16,185,129,0.4); color: #A7F3D0; }
+
+    /* List Rows */
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      gap: 8px;
+    }
+
+    .list-row.clickable { cursor: pointer; }
+    .list-row.clickable:hover { border-color: var(--border-strong); }
+
+    /* Step Checklist */
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 54px;
+    }
+
+    .nav-item svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-item.active { color: var(--led-cyan); background: rgba(6, 182, 212, 0.08); }
+
+    /* Modal Overlay inside phone */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 8, 11, 0.85);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 82%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    /* Inputs & Sliders */
+    .input-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--led-cyan);
+    }
+
+    .bit-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .bit-seg { display: flex; align-items: center; justify-content: center; color: #05080B; }
+
+    .toast {
+      position: absolute;
+      bottom: 72px;
+      left: 16px;
+      right: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--led-green);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      z-index: 30;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- External Phase & Scenario Switcher -->
+  <div class="workbench-bar">
+    <div class="workbench-title">
+      <h1>ACS Field Tester (FT-1.0) · Interactive App Prototype</h1>
+      <span>390×844px Viewport · Screenless In-Line Bridge Companion</span>
+    </div>
+    <div class="phase-switcher" role="tablist" aria-label="App Phase">
+      <button class="phase-btn active" id="btnPhase1" onclick="setPhase(1)">Phase 1: MVP (BLE)</button>
+      <button class="phase-btn" id="btnPhase2" onclick="setPhase(2)">Phase 2: OTA v2 (Pro)</button>
+    </div>
+  </div>
+
+  <div class="scenario-strip">
+    <span>Simulate Field Condition:</span>
+    <button class="scen-btn active-pass" id="scenPass" onclick="setScenario('pass')">Nominal (PASS)</button>
+    <button class="scen-btn" id="scenSwap" onclick="setScenario('swap')">D0/D1 Swap (FAIL)</button>
+    <button class="scen-btn" id="scenSag" onclick="setScenario('sag')">PSU-Sag 9.4V (WARN)</button>
+    <button class="scen-btn" id="scenScbk" onclick="setScenario('scbk')">Unknown SCBK (WARN)</button>
+  </div>
+
+  <!-- 390x844 Mobile Frame -->
+  <div class="phone-frame" role="application" aria-label="ACS Field Tester Mobile App">
+    <div class="os-bar">
+      <span class="mono">14:22</span>
+      <span>✈ Airplane Mode · BLE ON</span>
+    </div>
+
+    <!-- Persistent Hardware Status Header -->
+    <header class="hw-header">
+      <div class="hw-row">
+        <button class="dongle-pill" onclick="switchToFleet()" title="Switch Dongle">
+          <span class="ble-dot"></span>
+          <span class="mono" id="hdrDongle">ACS-FT10-0482</span>
+          <span class="mono" style="color:var(--text-secondary)">-54dBm</span>
+        </button>
+        <div class="led-mirror" aria-label="Hardware RGB LED Mirror">
+          <span class="led-item"><span class="led-dot green" id="ledPwr"></span>PWR</span>
+          <span class="led-item"><span class="led-dot cyan" id="ledBus"></span>BUS</span>
+          <span class="led-item"><span class="led-dot amber" id="ledLog"></span>LOG</span>
+        </div>
+      </div>
+      <div class="badge-strip">
+        <span class="pill pill-green">✓ ZERO-CLOUD · OFFLINE</span>
+        <span class="pill pill-amber mono" id="hdrEbbx">● .EBBX REC 14h22m</span>
+      </div>
+    </header>
+
+    <!-- Dynamic Screen Body -->
+    <main class="screen-body" id="screenBody"></main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation"></nav>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- Modal Sheet (PDF / JSONL / Pair) -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+      <div class="modal-sheet" id="modalSheet" onclick="event.stopPropagation()"></div>
+    </div>
+  </div>
+
+<script>
+  const state = {
+    phase: 1,
+    tab: 'diagnose',
+    busMode: 'wiegand',
+    osdpEmuMode: 'bridge',
+    scenario: 'pass',
+    activeDongleIdx: 0,
+    diagnoseRunning: false,
+    diagnoseStep: 5,
+    diagnoseDone: true,
+    softInvert: false,
+    selectedPd: 0,
+    ebbxRecording: true,
+    ebbxFilter: 'all',
+    wiegandSwipe: { hex: '0x1A3F204', bits: 26, fc: 104, cn: 48291, parity: 'PASS', pulseD0: 50, pulseD1: 52, gap: 1.98, glitches: 0 },
+    // Phase 2 state
+    scopeTimebase: '200 µs/div',
+    scopeThresh: 10.5,
+    wgLen: 34,
+    wgFcStart: 1,
+    wgFcEnd: 16,
+    wgCnStart: 17,
+    wgCnEnd: 32,
+    scbkKey: '4A7F9C12E08B3310D4F219A87C6E7F3A',
+    scbkStep: 1,
+    tdrVop: 0.66,
+    tdrDistFt: 142,
+    txSwap: false,
+    lockAcMode: false
+  };
+
+  const dongles = [
+    { id: 'ACS-FT10-0482', alias: 'Main Kit · Van #3', rssi: '-54 dBm', pwr: '12.2V Bus', fw: 'v1.4.2-MVP', ota: 'OTA v2.0 Ready' },
+    { id: 'ACS-FT10-0119', alias: 'Panel Bench Unit', rssi: '-68 dBm', pwr: 'USB-C 5.0V', fw: 'v1.4.2-MVP', ota: 'Up to date' },
+    { id: 'ACS-FT10-0894', alias: 'North Lobby 7D Log', rssi: '-74 dBm', pwr: '12.0V Bus', fw: 'v1.4.2-MVP', ota: 'Up to date' },
+    { id: 'ACS-FT10-0305', alias: 'RMA Spare #1', rssi: 'Offline', pwr: '—', fw: 'v1.4.0-MVP', ota: 'Update Avail' },
+    { id: 'ACS-FT10-0771', alias: 'Tech-2 Loaner', rssi: 'Offline', pwr: '—', fw: 'v1.4.2-MVP', ota: 'Up to date' }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function setPhase(p) {
+    state.phase = p;
+    document.getElementById('btnPhase1').classList.toggle('active', p === 1);
+    document.getElementById('btnPhase2').classList.toggle('active', p === 2);
+    state.tab = p === 1 ? 'diagnose' : 'scope';
+    render();
+  }
+
+  function setScenario(s) {
+    state.scenario = s;
+    ['scenPass', 'scenSwap', 'scenSag', 'scenScbk'].forEach(id => {
+      document.getElementById(id).className = 'scen-btn';
+    });
+    if (s === 'pass') document.getElementById('scenPass').classList.add('active-pass');
+    if (s === 'swap') document.getElementById('scenSwap').classList.add('active-fail');
+    if (s === 'sag') document.getElementById('scenSag').classList.add('active-warn');
+    if (s === 'scbk') document.getElementById('scenScbk').classList.add('active-warn');
+
+    const ledLog = document.getElementById('ledLog');
+    ledLog.className = 'led-dot ' + (s === 'swap' ? 'red' : s === 'pass' ? (state.ebbxRecording ? 'amber' : 'green') : 'amber');
+    render();
+  }
+
+  function switchToFleet() {
+    setPhase(1);
+    state.tab = 'fleet';
+    render();
+  }
+
+  function setTab(t) {
+    state.tab = t;
+    render();
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('bottomNav');
+    const items = state.phase === 1 ? [
+      { id: 'fleet', label: 'Fleet', icon: '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/>' },
+      { id: 'diagnose', label: 'Diagnose', icon: '<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/>' },
+      { id: 'bus', label: 'Bus', icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+      { id: 'power', label: 'Power', icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+      { id: 'blackbox', label: 'Black-Box', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>' }
+    ] : [
+      { id: 'scope', label: 'Scope', icon: '<polyline points="2 12 6 12 9 4 14 20 17 12 22 12"/>' },
+      { id: 'wgbuild', label: 'WG Build', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/>' },
+      { id: 'scbk', label: 'SCBK', icon: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>' },
+      { id: 'collision', label: 'Collision', icon: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' },
+      { id: 'tdr', label: 'TDR', icon: '<line x1="2" y1="12" x2="22" y2="12"/><polyline points="15 5 22 12 15 19"/>' },
+      { id: 'clamp', label: 'Clamp', icon: '<path d="M12 2a7 7 0 0 0-7 7v4l-2 3h18l-2-3V9a7 7 0 0 0-7-7z"/>' }
+    ];
+
+    nav.innerHTML = items.map(it => `
+      <button class="nav-item ${state.tab === it.id ? 'active' : ''}" onclick="setTab('${it.id}')">
+        <svg viewBox="0 0 24 24">${it.icon}</svg>
+        <span>${it.label}</span>
+      </button>
+    `).join('');
+  }
+
+  function render() {
+    document.getElementById('hdrDongle').textContent = dongles[state.activeDongleIdx].id;
+    document.getElementById('hdrEbbx').textContent = state.ebbxRecording ? '● .EBBX REC 14h22m' : '○ .EBBX PAUSED';
+    renderNav();
+    const body = document.getElementById('screenBody');
+    if (state.phase === 1) {
+      if (state.tab === 'fleet') body.innerHTML = renderFleet();
+      if (state.tab === 'diagnose') body.innerHTML = renderDiagnose();
+      if (state.tab === 'bus') body.innerHTML = renderBus();
+      if (state.tab === 'power') body.innerHTML = renderPower();
+      if (state.tab === 'blackbox') body.innerHTML = renderBlackBox();
+    } else {
+      if (state.tab === 'scope') body.innerHTML = renderScope();
+      if (state.tab === 'wgbuild') body.innerHTML = renderWgBuilder();
+      if (state.tab === 'scbk') body.innerHTML = renderScbk();
+      if (state.tab === 'collision') body.innerHTML = renderCollision();
+      if (state.tab === 'tdr') body.innerHTML = renderTdr();
+      if (state.tab === 'clamp') body.innerHTML = renderClamp();
+    }
+  }
+
+  /* ================= PHASE 1 SCREENS ================= */
+
+  function renderFleet() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">Fleet & Device Hub</h2>
+        <span class="pill pill-cyan">5 PAIRED</span>
+      </div>
+      <div class="alert-box pass">
+        <strong>Zero-Cloud Keychain Active (FR-20 / FR-25)</strong>
+        <span>All 5 dongles authenticated via local Keychain + HMAC-SHA256. No internet or login required.</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Paired ACS FT-1.0 Units</span>
+          <button class="btn btn-cyan btn-sm" onclick="openPairModal()">+ Pair New</button>
+        </div>
+        ${dongles.map((d, i) => `
+          <div class="list-row">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong class="mono" style="font-size:12px;">${d.id}</strong>
+                ${i === state.activeDongleIdx ? '<span class="pill pill-green">ACTIVE</span>' : ''}
+              </div>
+              <span style="font-size:11px;color:var(--text-secondary);">${d.alias} · ${d.fw}</span>
+              <span class="mono" style="font-size:10px;color:var(--text-muted);">HMAC-SHA256 OK · ${d.rssi} · ${d.pwr}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+              ${i === state.activeDongleIdx
+                ? `<button class="btn btn-secondary btn-sm" onclick="showToast('Buzzer 3x Chirp sent to ${d.id}')">Locate</button>`
+                : `<button class="btn btn-primary btn-sm" onclick="selectDongle(${i})">Switch</button>`}
+              <span style="font-size:10px;color:var(--led-cyan);">${d.ota}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function selectDongle(i) {
+    state.activeDongleIdx = i;
+    showToast('Switched to ' + dongles[i].id + ' (HMAC Verified)');
+    render();
+  }
+
+  function renderDiagnose() {
+    const s = state.scenario;
+    const verdict = s === 'pass' ? { code: 'PASS', cls: 'pill-green', box: 'pass', msg: 'All 5 physical, OSDP/Wiegand, and power checks passed.' }
+      : s === 'swap' ? { code: 'FAIL', cls: 'pill-red', box: 'fault', msg: 'D0/D1 Polarity Swapped on WG (6P Parallel Tap). Swap Green (D0) and White (D1) wires or enable Auto-Invert.' }
+      : s === 'sag' ? { code: 'WARN', cls: 'pill-amber', box: 'warn', msg: 'PSU-Sag detected: V_lock dropped to 9.40V for 210 ms during lock strike. Check wire gauge / PSU.' }
+      : { code: 'WARN', cls: 'pill-amber', box: 'warn', msg: 'Unknown Custom SCBK on PD 0x00. Bridge operating in transparent Electrical Pass-Through.' };
+
+    const steps = [
+      { name: '1. Wiring Polarity (D0/D1 / A/B)', res: s === 'swap' ? 'FAIL (SWAP)' : 'PASS', cls: s === 'swap' ? 'pill-red' : 'pill-green' },
+      { name: '2. 120Ω Bus Termination', res: 'PASS (119.4Ω)', cls: 'pill-green' },
+      { name: '3. Auto-Baud & PD Addr', res: '115200 · 0x00', cls: 'pill-cyan' },
+      { name: '4. OSDP Secure Channel', res: s === 'scbk' ? 'UNKNOWN SCBK' : 'AES-128 OK', cls: s === 'scbk' ? 'pill-amber' : 'pill-green' },
+      { name: '5. Rail Voltage & Sag', res: s === 'sag' ? 'SAG 9.40V' : '12.18V OK', cls: s === 'sag' ? 'pill-amber' : 'pill-green' }
+    ];
+
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">15s Auto-Diagnose</h2>
+        <span class="pill pill-neutral mono">DOOR-104B-WEST</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Overall Health Verdict</span>
+          ${state.diagnoseRunning
+            ? `<span class="pill pill-cyan mono">SCANNING ${state.diagnoseStep}/5...</span>`
+            : `<span class="pill ${verdict.cls}">${verdict.code}</span>`}
+        </div>
+        <div class="alert-box ${state.diagnoseRunning ? 'pass' : verdict.box}">
+          <strong>${state.diagnoseRunning ? 'Running Automated Sequence...' : verdict.code + ' — Corrective Guidance'}</strong>
+          <span>${state.diagnoseRunning ? 'Checking wiring polarity, 120Ω termination, baud/address, SCBK, and rail sag...' : verdict.msg}</span>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="runDiagnoseAnim()">
+          ${state.diagnoseRunning ? 'Diagnosing (≤ 15s)...' : '▶ Run 15s Auto-Diagnose'}
+        </button>
+      </div>
+
+      <div class="card">
+        <span class="card-label">5-Stage Diagnostic Pipeline (FR-14)</span>
+        ${steps.map((st, idx) => `
+          <div class="step-row">
+            <span>${st.name}</span>
+            <span class="pill ${idx < state.diagnoseStep ? st.cls : 'pill-neutral'} mono">
+              ${idx < state.diagnoseStep ? st.res : 'PENDING'}
+            </span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="metric-grid-2">
+        <button class="btn btn-secondary" onclick="openPdfModal()">1-Tap PDF Report</button>
+        <button class="btn btn-secondary" onclick="setTab('bus')">Inspect Bus Details →</button>
+      </div>
+    `;
+  }
+
+  function runDiagnoseAnim() {
+    if (state.diagnoseRunning) return;
+    state.diagnoseRunning = true;
+    state.diagnoseStep = 0;
+    render();
+    const timer = setInterval(() => {
+      state.diagnoseStep++;
+      if (state.diagnoseStep >= 5) {
+        clearInterval(timer);
+        state.diagnoseRunning = false;
+        showToast('15s Auto-Diagnose Complete');
+      }
+      render();
+    }, 350);
+  }
+
+  function renderBus() {
+    return `
+      <div class="seg-toggle" role="tablist">
+        <button class="seg-btn ${state.busMode === 'wiegand' ? 'active' : ''}" onclick="state.busMode='wiegand';render()">WIEGAND (Hi-Z)</button>
+        <button class="seg-btn ${state.busMode === 'osdp' ? 'active' : ''}" onclick="state.busMode='osdp';render()">OSDP v2.2</button>
+      </div>
+      ${state.busMode === 'wiegand' ? renderWiegand() : renderOsdp()}
+    `;
+  }
+
+  function renderWiegand() {
+    const w = state.wiegandSwipe;
+    const isSwap = state.scenario === 'swap';
+    return `
+      ${isSwap ? `
+        <div class="alert-box fault">
+          <strong>⚠ D0 / D1 SWAP DETECTED (FR-05)</strong>
+          <span>Inverted Wiegand polarity on WG parallel tap. Swap D0 & D1 conductors or toggle Auto-Invert to preview decode.</span>
+          <button class="btn btn-secondary btn-sm" onclick="state.softInvert=!state.softInvert;render()">
+            ${state.softInvert ? 'Disable Auto-Invert' : 'Enable Auto-Invert Decode'}
+          </button>
+        </div>` : ''}
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Multi-Format Card Decode (FR-02)</span>
+          <span class="pill ${isSwap && !state.softInvert ? 'pill-red' : 'pill-green'}">
+            PARITY: ${isSwap && !state.softInvert ? 'FAIL' : w.parity}
+          </span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <span class="mono" style="font-size:22px;font-weight:700;color:var(--led-cyan);">${isSwap && !state.softInvert ? '0x25C0DFB' : w.hex}</span>
+          <span class="mono" style="font-size:12px;color:var(--text-secondary);">${w.bits}-bit</span>
+        </div>
+        <div class="list-row" style="font-size:11px;">
+          <span class="mono">H10301 (26-bit)</span>
+          <strong class="mono">${isSwap && !state.softInvert ? 'FC 151 · CN 17202' : `FC ${w.fc} · CN ${w.cn}`}</strong>
+        </div>
+        <div class="list-row" style="font-size:11px;">
+          <span class="mono">34-bit Generic</span>
+          <span class="mono" style="color:var(--text-secondary)">FC 415 · CN 16900</span>
+        </div>
+        <div class="list-row" style="font-size:11px;">
+          <span class="mono">37-bit (H10302)</span>
+          <span class="mono" style="color:var(--text-muted)">N/A (Bit len mismatch)</span>
+        </div>
+        <div class="metric-grid-2">
+          <button class="btn btn-secondary btn-sm" onclick="simulateSwipe()">Simulate Swipe</button>
+          <button class="btn btn-cyan btn-sm" onclick="showToast('TX Emulated ${w.hex} on WG (' + (state.txSwap ? 'D0↔D1 Swapped' : 'Normal') + ')')">1-Tap Replay / TX</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--text-secondary);">
+          <span>TX Polarity: <strong class="mono">${state.txSwap ? 'D0↔D1 SWAPPED' : 'NORMAL'}</strong></span>
+          <button class="btn btn-secondary btn-sm" onclick="state.txSwap=!state.txSwap;render()">TX Swap D0↔D1</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">D0 / D1 Signal Timings & Glitches (FR-03)</span>
+          <span class="pill pill-neutral mono">Idle: 4.9V (5V Bus)</span>
+        </div>
+        <svg viewBox="0 0 340 58" style="width:100%;height:58px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;">
+          <text x="6" y="16" fill="#06B6D4" font-size="9" font-family="monospace">D0</text>
+          <path d="M26 12 H55 V24 H63 V12 H98 V24 H106 V12 H180 V24 H188 V12 H330" fill="none" stroke="#06B6D4" stroke-width="1.8"/>
+          <text x="6" y="44" fill="#10B981" font-size="9" font-family="monospace">D1</text>
+          <path d="M26 40 H76 V52 H84 V40 H125 V52 H133 V40 H155 V52 H163 V40 H330" fill="none" stroke="#10B981" stroke-width="1.8"/>
+        </svg>
+        <div class="metric-grid-3">
+          <div class="metric-box"><span class="k">D0 Width</span><span class="v mono">${w.pulseD0} µs</span></div>
+          <div class="metric-box"><span class="k">D1 Width</span><span class="v mono">${w.pulseD1} µs</span></div>
+          <div class="metric-box"><span class="k">Gap / Glitch</span><span class="v mono">${w.gap}ms / ${w.glitches}</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);">
+          <span>Panel LED: <strong style="color:var(--led-green)">GRN</strong></span>
+          <span>BUZZ: <strong>Active (200ms)</strong></span>
+          <span>Hi-Z: <strong>≥100 kΩ</strong></span>
+        </div>
+      </div>
+    `;
+  }
+
+  function simulateSwipe() {
+    const cns = [48291, 19402, 55108, 31044];
+    const hexes = ['0x1A3F204', '0x1C84BCE', '0x1D74098', '0x18F291A'];
+    const idx = Math.floor(Math.random() * cns.length);
+    state.wiegandSwipe.cn = cns[idx];
+    state.wiegandSwipe.hex = hexes[idx];
+    showToast('Captured Wiegand 26-bit: ' + hexes[idx]);
+    render();
+  }
+
+  function renderOsdp() {
+    const isScbk = state.scenario === 'scbk';
+    const pds = [
+      { addr: '0x00', name: 'HID Signo 40', baud: '115200 bps', rtt: '2.1 ms', vendor: '00:06:8E (HID)', fw: 'v10.0.5', cap: 'LED, BUZZ, OSDP_RAW, AES-128' },
+      { addr: '0x01', name: 'Mullion Reader', baud: '115200 bps', rtt: '2.4 ms', vendor: '00:1B:44 (Generic)', fw: 'v2.2.1', cap: 'LED, OSDP_RAW' }
+    ];
+    const sel = pds[state.selectedPd];
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Secure Channel & Key (FR-12)</span>
+          <span class="pill ${isScbk ? 'pill-amber' : 'pill-green'}">
+            ${isScbk ? 'UNKNOWN SCBK' : 'SC: ON (AES-128)'}
+          </span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <span class="mono">${isScbk ? 'Fallback: Pass-Through Sniff' : 'Key: Custom SCBK (•••• 7F3A)'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('SCBK-D Default Key Probe: Rejected (Custom Key Active)')">Probe SCBK-D</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Discovered Bus Devices (2 PD)</span>
+          <button class="btn btn-cyan btn-sm" onclick="showToast('Auto-Scanned 9600–230400 bps · Found 2 PD')">Auto-Scan</button>
+        </div>
+        ${pds.map((pd, i) => `
+          <div class="list-row clickable" onclick="state.selectedPd=${i};render()" style="${state.selectedPd === i ? 'border-color:var(--led-cyan);' : ''}">
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <strong class="mono" style="font-size:12px;">PD ${pd.addr} · ${pd.name}</strong>
+              <span class="mono" style="font-size:10px;color:var(--text-secondary);">${pd.baud} · RTT ${pd.rtt}</span>
+            </div>
+            <span class="pill pill-green">ONLINE</span>
+          </div>
+        `).join('')}
+        <div class="metric-box" style="font-size:11px;">
+          <span class="k">ID/CAP Metadata (${sel.addr})</span>
+          <span class="mono">Vendor: ${sel.vendor} · FW: ${sel.fw}</span>
+          <span class="mono" style="color:var(--text-secondary);">CAP: ${sel.cap}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">osdp_RAW & NAK Decoder (FR-10 / FR-11)</span>
+          <span class="pill pill-green mono">CRC Err: 0.0%</span>
+        </div>
+        <div class="list-row" style="font-size:11px;">
+          <span class="mono">${isScbk ? 'osdp_RAW (Encrypted)' : 'osdp_RAW → 0x1A3F204'}</span>
+          <strong class="mono">${isScbk ? 'Locked' : 'FC 104 · CN 48291'}</strong>
+        </div>
+        <div class="alert-box warn" style="padding:6px 8px;font-size:11px;">
+          <strong>Last NAK (Decoded): 0x05 — Device Reset</strong>
+          <span>PD 0x01 reported unexpected sequence number after power cycle (14:19:02).</span>
+        </div>
+        <div class="seg-toggle cols-3">
+          ${['bridge', 'acu', 'pd'].map(m => `
+            <button class="seg-btn ${state.osdpEmuMode === m ? 'active' : ''}" onclick="state.osdpEmuMode='${m}';showToast('OSDP Mode: ${m.toUpperCase()}');render()">
+              ${m === 'bridge' ? 'Bridge' : m === 'acu' ? 'Emu ACU' : 'Emu PD'}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPower() {
+    const isSag = state.scenario === 'sag';
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">Lock, Power & Cable</h2>
+        <span class="pill ${isSag ? 'pill-amber' : 'pill-green'}">${isSag ? 'SAG ALERT' : 'RAIL OK'}</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Dual Voltmeter · WG VDC &amp; LOCK (FR-15)</span>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-secondary btn-sm" onclick="state.lockAcMode=!state.lockAcMode;render()">
+              ${state.lockAcMode ? '24VAC RMS' : 'DC Mode'}
+            </button>
+            <button class="btn btn-amber btn-sm" onclick="setScenario(state.scenario==='sag'?'pass':'sag')">
+              ${isSag ? 'Clear Sag' : 'Simulate Sag'}
+            </button>
+          </div>
+        </div>
+        <div class="metric-grid-2">
+          <div class="metric-box">
+            <span class="k">V_reader (WG VDC)</span>
+            <span class="v lg mono" style="color:var(--led-green);">12.18 V</span>
+            <span class="mono" style="font-size:10px;color:var(--text-secondary);">Min 11.9V · Max 12.2V</span>
+          </div>
+          <div class="metric-box">
+            <span class="k">V_lock (LOCK+ / LOCK-)</span>
+            <span class="v lg mono" style="color:${isSag ? 'var(--led-amber)' : 'var(--led-cyan)'};">${isSag ? (state.lockAcMode ? '18.6 V AC' : '9.40 V') : (state.lockAcMode ? '24.2 V AC' : '12.04 V')}</span>
+            <span class="mono" style="font-size:10px;color:${isSag ? 'var(--led-amber)' : 'var(--text-secondary)'};">${isSag ? 'Sag 210 ms!' : (state.lockAcMode ? '24VAC 60Hz RMS · Iso' : '0–30V AC/DC Iso')}</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 340 62" style="width:100%;height:62px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;">
+          <line x1="0" y1="42" x2="340" y2="42" stroke="#EF4444" stroke-dasharray="4 3" stroke-width="1"/>
+          <text x="4" y="54" fill="#EF4444" font-size="9" font-family="monospace">10.5V Min Threshold</text>
+          ${isSag
+            ? '<path d="M0 16 H110 L125 52 L175 48 L195 18 H340" fill="none" stroke="#F59E0B" stroke-width="2"/>'
+            : '<path d="M0 16 H115 L125 22 L170 20 L185 16 H340" fill="none" stroke="#06B6D4" stroke-width="2"/>'}
+        </svg>
+      </div>
+
+      <div class="card">
+        <span class="card-label">Access-Cycle Timeline (FR-16)</span>
+        <div class="list-row" style="font-size:11px;"><span class="mono">14:22:08.190</span><span>Card Read (FC 104 · CN 48291)</span></div>
+        <div class="list-row" style="font-size:11px;"><span class="mono">14:22:08.232</span><span>Relay Closed (+42 ms latency · Hold 5.0s)</span></div>
+        <div class="list-row" style="font-size:11px;"><span class="mono">14:22:09.110</span><span>REX: Idle · DPS: Door Opened</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Cable & 120Ω Termination (FR-17 / FR-18)</span>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('De-energized Cable Check: PASS (119.4Ω)')">Run Ω Test</button>
+        </div>
+        <div class="metric-grid-3">
+          <div class="metric-box"><span class="k">Continuity</span><span class="v mono" style="color:var(--led-green);font-size:12px;">PASS</span></div>
+          <div class="metric-box"><span class="k">Short Check</span><span class="v mono" style="color:var(--led-green);font-size:12px;">NONE</span></div>
+          <div class="metric-box"><span class="k">RS-485 Term</span><span class="v mono" style="color:var(--led-green);font-size:12px;">119.4Ω OK</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBlackBox() {
+    const events = [
+      { t: '14:22:08', type: 'read', txt: 'osdp_RAW · FC 104 / CN 48291 · PASS' },
+      { t: '14:19:02', type: 'nak', txt: 'NAK 0x05 · PD 0x01 Device Reset' },
+      { t: '02:14:09', type: 'sag', txt: 'PSU-SAG · V_lock 9.10V (340 ms)' },
+      { t: '00:05:11', type: 'read', txt: 'Wiegand 26-bit · 0x1A3F204 · PASS' }
+    ].filter(e => state.ebbxFilter === 'all' || e.type === state.ebbxFilter);
+
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">7-Day .ebbx & Reports</h2>
+        <span class="pill pill-green">AES-256-GCM</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Autonomous Logger (FR-21)</span>
+          <button class="btn ${state.ebbxRecording ? 'btn-amber' : 'btn-secondary'} btn-sm" onclick="state.ebbxRecording=!state.ebbxRecording;render()">
+            ${state.ebbxRecording ? '● REC ON' : 'PAUSED'}
+          </button>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;">
+          <span class="mono">14h 22m / 168h (7 Days)</span>
+          <span class="mono" style="color:var(--text-secondary);">8.5% Flash Used</span>
+        </div>
+        <div style="height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden;border:1px solid var(--border-subtle);">
+          <div style="width:14%;height:100%;background:var(--led-amber);"></div>
+        </div>
+        <div class="seg-toggle cols-3" style="margin-top:4px;">
+          <button class="seg-btn ${state.ebbxFilter==='all'?'active':''}" onclick="state.ebbxFilter='all';render()">All</button>
+          <button class="seg-btn ${state.ebbxFilter==='sag'?'active':''}" onclick="state.ebbxFilter='sag';render()">Sag/Power</button>
+          <button class="seg-btn ${state.ebbxFilter==='nak'?'active':''}" onclick="state.ebbxFilter='nak';render()">CRC/NAK</button>
+        </div>
+        ${events.map(e => `
+          <div class="list-row" style="font-size:11px;">
+            <span class="mono" style="color:var(--text-secondary);">${e.t}</span>
+            <span class="mono">${e.txt}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <span class="card-label">Commissioning & RMA Exports (FR-22 / FR-23)</span>
+        <button class="btn btn-primary btn-block" onclick="openPdfModal()">1-Tap PDF Install Report</button>
+        <button class="btn btn-secondary btn-block" onclick="openJsonlModal()">Export AI-Ready .jsonl</button>
+      </div>
+    `;
+  }
+
+  /* ================= PHASE 2 SCREENS (OTA v2) ================= */
+
+  function renderScope() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">Scope-View (100 kS/s)</h2>
+        <span class="pill pill-cyan">Wi-Fi Direct 5GHz</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">CH1: D0/A (Cyan) · CH2: V_rail (Amber)</span>
+          <span class="pill pill-green mono">${state.scopeTimebase}</span>
+        </div>
+        <svg viewBox="0 0 340 130" style="width:100%;height:130px;background:#070A0E;border:1px solid var(--border-subtle);border-radius:4px;">
+          <g stroke="#182230" stroke-width="1">
+            <line x1="68" y1="0" x2="68" y2="130"/><line x1="136" y1="0" x2="136" y2="130"/>
+            <line x1="204" y1="0" x2="204" y2="130"/><line x1="272" y1="0" x2="272" y2="130"/>
+            <line x1="0" y1="32" x2="340" y2="32"/><line x1="0" y1="65" x2="340" y2="65"/><line x1="0" y1="98" x2="340" y2="98"/>
+          </g>
+          <path d="M0 30 H60 V62 H74 V30 H120 V62 H134 V30 H210 V62 H224 V30 H340" fill="none" stroke="#06B6D4" stroke-width="1.8"/>
+          <path d="M0 84 H115 L125 112 L185 108 L200 86 H340" fill="none" stroke="#F59E0B" stroke-width="1.8"/>
+          <line x1="125" y1="0" x2="125" y2="130" stroke="#10B981" stroke-dasharray="3 3"/>
+          <line x1="185" y1="0" x2="185" y2="130" stroke="#10B981" stroke-dasharray="3 3"/>
+          <text x="130" y="14" fill="#10B981" font-size="9" font-family="monospace">ΔT: 210ms · ΔV: -2.78V</text>
+        </svg>
+        <div class="seg-toggle cols-3">
+          ${['50 µs/div', '200 µs/div', '1 ms/div'].map(tb => `
+            <button class="seg-btn ${state.scopeTimebase===tb?'active':''}" onclick="state.scopeTimebase='${tb}';render()">${tb}</button>
+          `).join('')}
+        </div>
+        <div style="font-size:11px;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Trigger Threshold (V_rail Sag):</span>
+            <strong class="mono" style="color:var(--led-amber);">${state.scopeThresh} V</strong>
+          </div>
+          <input type="range" min="8.0" max="13.0" step="0.1" value="${state.scopeThresh}" oninput="state.scopeThresh=this.value;render()">
+        </div>
+        <button class="btn btn-cyan btn-block" onclick="showToast('Single-Shot Waveform Captured to .ebbx')">Single-Shot Capture</button>
+      </div>
+    `;
+  }
+
+  function renderWgBuilder() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">Custom Wiegand Builder</h2>
+        <span class="pill pill-cyan mono">${state.wgLen}-BIT</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Bit Length & Field Mask</span>
+        <div class="seg-toggle cols-3">
+          ${[26, 34, 48].map(len => `
+            <button class="seg-btn ${state.wgLen===len?'active':''}" onclick="state.wgLen=${len};render()">${len}-bit</button>
+          `).join('')}
+        </div>
+        <div class="bit-bar">
+          <div class="bit-seg" style="width:10%;background:#10B981;">EP</div>
+          <div class="bit-seg" style="width:40%;background:#06B6D4;">FC (${state.wgFcStart}-${state.wgFcEnd})</div>
+          <div class="bit-seg" style="width:40%;background:#38BDF8;">CN (${state.wgCnStart}-${state.wgCnEnd})</div>
+          <div class="bit-seg" style="width:10%;background:#10B981;">OP</div>
+        </div>
+        <div class="metric-grid-2">
+          <div class="metric-box"><span class="k">FC Bit Range</span><span class="v mono">${state.wgFcStart} .. ${state.wgFcEnd}</span></div>
+          <div class="metric-box"><span class="k">CN Bit Range</span><span class="v mono">${state.wgCnStart} .. ${state.wgCnEnd}</span></div>
+        </div>
+        <div class="list-row" style="font-size:11px;">
+          <span class="mono">Live Test Decode</span>
+          <strong class="mono" style="color:var(--led-green);">FC 415 · CN 16900</strong>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="showToast('Saved Custom ${state.wgLen}-bit Format (.wgfmt)')">Save & Share Template</button>
+      </div>
+    `;
+  }
+
+  function renderScbk() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">SCBK Key Provisioning</h2>
+        <span class="pill pill-green">AES-128</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Keychain Slot 0 · Active Key</span>
+        <input class="input-field mono" value="${state.scbkKey}" readonly />
+        <div class="metric-grid-2">
+          <button class="btn btn-secondary btn-sm" onclick="genScbk()">Generate New AES-128</button>
+          <button class="btn btn-cyan btn-sm" onclick="advanceScbk()">Run Rotation Step (${state.scbkStep}/3)</button>
+        </div>
+        <div class="step-row"><span>1. Verify SCBK-D / Current Key</span><span class="pill ${state.scbkStep>=1?'pill-green':'pill-neutral'}">OK</span></div>
+        <div class="step-row"><span>2. Send osdp_KEYSET to PD 0x00</span><span class="pill ${state.scbkStep>=2?'pill-green':'pill-neutral'}">${state.scbkStep>=2?'SENT':'READY'}</span></div>
+        <div class="step-row"><span>3. Verify AES-128 Session</span><span class="pill ${state.scbkStep>=3?'pill-green':'pill-neutral'}">${state.scbkStep>=3?'VERIFIED':'PENDING'}</span></div>
+      </div>
+    `;
+  }
+
+  function genScbk() {
+    const chars = '0123456789ABCDEF';
+    let k = '';
+    for (let i = 0; i < 32; i++) k += chars[Math.floor(Math.random() * 16)];
+    state.scbkKey = k;
+    showToast('Generated 128-bit Key in Keychain');
+    render();
+  }
+
+  function advanceScbk() {
+    state.scbkStep = state.scbkStep >= 3 ? 1 : state.scbkStep + 1;
+    showToast('SCBK Rotation Step ' + state.scbkStep + '/3');
+    render();
+  }
+
+  function renderCollision() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">RS-485 Collision Detector</h2>
+        <span class="pill pill-red">CONFLICT</span>
+      </div>
+      <div class="alert-box fault">
+        <strong>⚠ Address Conflict on PD 0x02</strong>
+        <span>2 readers responding simultaneously to Poll(0x02). Reassign one PD to 0x03.</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Bus Contention Timeline</span>
+        <svg viewBox="0 0 340 70" style="width:100%;height:70px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;">
+          <rect x="20" y="14" width="60" height="16" rx="2" fill="#06B6D4"/>
+          <text x="26" y="25" fill="#041014" font-size="9" font-family="monospace">ACU POLL</text>
+          <rect x="110" y="14" width="80" height="16" rx="2" fill="#10B981"/>
+          <rect x="145" y="36" width="80" height="16" rx="2" fill="#EF4444"/>
+          <text x="150" y="47" fill="#FFF" font-size="9" font-family="monospace">COLLISION!</text>
+        </svg>
+        <div class="metric-grid-2">
+          <div class="metric-box"><span class="k">Contention Events</span><span class="v mono" style="color:var(--status-fault);">14 / min</span></div>
+          <div class="metric-box"><span class="k">Fail-Safe Bias</span><span class="v mono">560 mV OK</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTdr() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">TDR Cable Estimator</h2>
+        <span class="pill pill-cyan mono">VoP ${state.tdrVop}</span>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Pulse-Echo Reflectometry</span>
+          <span class="pill pill-amber">OPEN CIRCUIT</span>
+        </div>
+        <div class="metric-grid-2">
+          <div class="metric-box"><span class="k">Distance (ft)</span><span class="v lg mono" style="color:var(--led-cyan);">${state.tdrDistFt} ft</span></div>
+          <div class="metric-box"><span class="k">Distance (m)</span><span class="v lg mono">${(state.tdrDistFt * 0.3048).toFixed(1)} m</span></div>
+        </div>
+        <svg viewBox="0 0 340 70" style="width:100%;height:70px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;">
+          <path d="M0 50 H25 L35 15 L45 50 H210 L220 20 L230 50 H340" fill="none" stroke="#06B6D4" stroke-width="2"/>
+          <text x="200" y="14" fill="#F59E0B" font-size="9" font-family="monospace">Echo @ ${state.tdrDistFt} ft</text>
+        </svg>
+        <button class="btn btn-cyan btn-block" onclick="state.tdrDistFt=Math.floor(80+Math.random()*160);render()">▶ Fire TDR Pulse</button>
+      </div>
+    `;
+  }
+
+  function renderClamp() {
+    return `
+      <div class="screen-title-row">
+        <h2 class="screen-title">Current Clamp View</h2>
+        <span class="pill pill-green">CLAMP-BT-09</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Inrush Current (A) vs V_lock Sag (V)</span>
+        <svg viewBox="0 0 340 90" style="width:100%;height:90px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:4px;">
+          <path d="M0 72 H100 L115 16 L150 48 H340" fill="none" stroke="#06B6D4" stroke-width="2"/>
+          <path d="M0 24 H100 L115 68 L155 58 L175 26 H340" fill="none" stroke="#F59E0B" stroke-width="2"/>
+          <text x="122" y="16" fill="#06B6D4" font-size="9" font-family="monospace">1.85A Peak</text>
+          <text x="122" y="82" fill="#F59E0B" font-size="9" font-family="monospace">9.40V Sag</text>
+        </svg>
+        <div class="metric-grid-3">
+          <div class="metric-box"><span class="k">Idle</span><span class="v mono">120 mA</span></div>
+          <div class="metric-box"><span class="k">Peak Inrush</span><span class="v mono" style="color:var(--led-cyan);">1.85 A</span></div>
+          <div class="metric-box"><span class="k">Hold Draw</span><span class="v mono">480 mA</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ================= MODALS ================= */
+
+  function openPairModal() {
+    document.getElementById('modalSheet').innerHTML = `
+      <div class="card-header">
+        <strong>Pair New ACS FT-1.0 (HMAC-SHA256)</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);">Power dongle via PWR (5–48VDC) or USB-C, then hold <strong>PAIR / DIAGNOSE</strong> for 2 seconds.</p>
+      <div class="list-row">
+        <div><strong class="mono" style="font-size:12px;">ACS-FT10-0991</strong><div style="font-size:10px;color:var(--text-secondary);">RSSI -49 dBm · Ready for HMAC</div></div>
+        <button class="btn btn-primary btn-sm" onclick="closeModal();showToast('Paired ACS-FT10-0991 to Keychain')">Pair</button>
+      </div>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function openPdfModal() {
+    document.getElementById('modalSheet').innerHTML = `
+      <div class="card-header">
+        <strong>PDF Install Report Preview (FR-23)</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div class="metric-box" style="gap:4px;font-size:11px;">
+        <strong class="mono">ACS FIELD TESTER · COMMISSIONING REPORT</strong>
+        <span>Door ID: <strong>DOOR-104B-WEST</strong> · Site: HQ Bldg A</span>
+        <span>Verdict: <strong>${state.scenario.toUpperCase()}</strong> · Dongle: ${dongles[state.activeDongleIdx].id}</span>
+        <span>Wiegand: 26-bit OK · OSDP: 115200 bps (PD 0x00) · 120Ω: OK</span>
+        <div style="height:48px;background:var(--bg-elevated);border:1px dashed var(--border-strong);display:flex;align-items:center;justify-content:center;color:var(--text-muted);margin-top:4px;">[Site Terminal Photo Attached · 14:22]</div>
+        <span style="margin-top:4px;">Tech Sign-Off: <em>J. Miller (Signed Offline)</em></span>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="closeModal();showToast('PDF Saved & Ready to Share Offline')">Save & Share PDF</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function openJsonlModal() {
+    document.getElementById('modalSheet').innerHTML = `
+      <div class="card-header">
+        <strong>AI-Ready JSONL Export (FR-22)</strong>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <pre class="mono" style="font-size:10px;background:var(--bg-input);padding:8px;border-radius:4px;overflow-x:auto;color:var(--led-cyan);">{"ts":"2026-12-22T14:22:08Z","mode":"OSDP","pd":"0x00","baud":115200,"sc":"AES128","v_lock":12.04,"verdict":"PASS"}
+{"ts":"2026-12-22T02:14:09Z","mode":"PWR","v_lock_min":9.10,"sag_ms":340,"verdict":"WARN"}</pre>
+      <button class="btn btn-cyan btn-block" onclick="closeModal();showToast('Exported session_0482.jsonl (UTF-8)')">Download .jsonl</button>
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal(e) {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  render();
+</script>
+</body>
+</html>

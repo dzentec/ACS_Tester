@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Phase 2 Pro Tools (OTA v2)</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link" href="power.html"><span>5. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>6. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>7. Signed OTA &amp; System</span><span class="demo-nav-tag">SYS</span></a>
+          <a class="demo-nav-link is-active" href="phase2.html"><span>8. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Phase 2 Pro Tools">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">OTA v2 PRO</span>
+      </div>
+
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">ZERO-CLOUD · SAME PCB (NFR-08)</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Pro Tools Selector Grid (4x2) -->
+        <div class="section-header">
+          <h2 class="section-title">Phase 2 Pro Tools (OTA v2)</h2>
+          <span class="pill pill--cyan" style="font-size: 10px;">8 MODULES</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;" role="tablist" aria-label="Phase 2 Pro Tools">
+          <button type="button" class="pill pill--button is-active" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="osdpcheck">OSDP Check</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="termlog">Term Log</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="scope">Scope-View</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="builder">WG Builder</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="scbk">SCBK Key</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="collision">Collision</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="tdr">TDR Cable</button>
+          <button type="button" class="pill pill--button" style="width: 100%; padding: 6px 2px; font-size: 10px; white-space: nowrap; border-radius: var(--radius-xs);" data-p2="clamp">BLE Clamp</button>
+        </div>
+
+        <!-- 0A. OSDP v2.2 Conformance Check -->
+        <section id="p2-osdpcheck" class="card card--compact card--accent-osdp">
+          <div class="kv-row">
+            <span class="section-title">OSDP v2.2 Check</span>
+            <span class="pill pill--ok" id="oc-verdict-pill">PASS</span>
+          </div>
+          <div class="segmented" id="oc-role-seg">
+            <button type="button" class="segmented__btn is-active" data-oc-role="pd">Reader (as CP)</button>
+            <button type="button" class="segmented__btn" data-oc-role="cp">Panel (as PD)</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-oc-quick" class="btn btn--primary">Quick Check</button>
+            <button type="button" id="btn-oc-ext" class="btn btn--secondary">Extended Suite</button>
+          </div>
+          <div class="progress-track">
+            <div id="oc-progress" class="progress-fill" style="width: 100%; background: var(--led-green);"></div>
+          </div>
+          <div class="kv-row">
+            <span class="mono" style="font-size: 11px; color: var(--text-primary); font-weight: 700;" id="oc-summary">Checked 18/20 · 2 N/A</span>
+            <span class="mono" style="font-size: 10px; color: var(--text-muted);" id="oc-scope-lbl">20 Base Tests</span>
+          </div>
+          <div id="oc-blocks" style="display: flex; flex-direction: column; gap: 6px;"></div>
+          <button type="button" id="btn-oc-pdf" class="btn btn--cyan btn--full">Export Check PDF (SHA-256)</button>
+          <div style="font-size: 10px; color: var(--text-muted); text-align: center;">
+            Field Check — Not SIA OSDP Verified Certification
+          </div>
+        </section>
+
+        <!-- 0B. Engineer Terminal Log -->
+        <section id="p2-termlog" class="card card--compact" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">Bus Terminal Log</span>
+            <div class="segmented" style="width: 146px;">
+              <button type="button" class="segmented__btn is-active" style="padding: 4px 6px;" data-tl-fmt="dec">Decoded</button>
+              <button type="button" class="segmented__btn" style="padding: 4px 6px;" data-tl-fmt="hex">Raw Hex</button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;">
+            <button type="button" class="pill pill--button is-active" style="width: 100%; padding: 4px 2px; font-size: 10px; border-radius: var(--radius-xs);" data-tl-flt="nopoll">Hide POLL</button>
+            <button type="button" class="pill pill--button" style="width: 100%; padding: 4px 2px; font-size: 10px; border-radius: var(--radius-xs);" data-tl-flt="all">All</button>
+            <button type="button" class="pill pill--button" style="width: 100%; padding: 4px 2px; font-size: 10px; border-radius: var(--radius-xs);" data-tl-flt="err">Errors</button>
+            <button type="button" class="pill pill--button" style="width: 100%; padding: 4px 2px; font-size: 10px; border-radius: var(--radius-xs);" data-tl-flt="wg">WG Raw</button>
+          </div>
+          <div id="tl-console" class="mono" style="background: #06090e; border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); padding: 8px; height: 240px; max-height: 240px; overflow-y: auto; font-size: 10px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px;"></div>
+          <div class="btn-row">
+            <button type="button" id="btn-tl-pause" class="btn btn--sm btn--secondary">Pause</button>
+            <button type="button" id="btn-tl-clear" class="btn btn--sm btn--secondary">Clear</button>
+          </div>
+          <button type="button" id="btn-tl-export" class="btn btn--cyan btn--full">Export .LOG for Tech Support</button>
+        </section>
+
+        <!-- 1. 100 kS/s Wi-Fi Scope-View -->
+        <section id="p2-scope" class="card card--compact card--accent-wg" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">100 kS/s Wi-Fi Scope-View</span>
+            <span class="pill pill--cyan">Wi-Fi Direct Ready</span>
+          </div>
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 110" aria-label="Dual-Channel Oscilloscope">
+              <line x1="0" y1="55" x2="320" y2="55" stroke="#1E293B" stroke-dasharray="3 3" />
+              <line id="cursor-a" x1="88" y1="0" x2="88" y2="110" stroke="#94A3B8" stroke-dasharray="2 2" />
+              <line id="cursor-b" x1="184" y1="0" x2="184" y2="110" stroke="#94A3B8" stroke-dasharray="2 2" />
+              <!-- CH1 Cyan (Logic D0/D1) -->
+              <path id="scope-ch1" d="M4,22 H60 V42 H88 V22 H152 V42 H184 V22 H256 V42 H276 V22 H316" fill="none" stroke="#06B6D4" stroke-width="2" />
+              <!-- CH2 Amber (V_rail) -->
+              <path id="scope-ch2" d="M4,74 L145,74 L160,92 L205,92 L220,74 L316,74" fill="none" stroke="#F59E0B" stroke-width="2" />
+              <text x="6" y="13" fill="#67E8F9" font-size="8" font-family="monospace">CH1: D0/D1</text>
+              <text x="6" y="104" fill="#FDE68A" font-size="8" font-family="monospace">CH2: V_rail (0-30V)</text>
+            </svg>
+          </div>
+          <div class="btn-row">
+            <div class="field">
+              <label for="sel-timebase" class="field__label">Timebase</label>
+              <select id="sel-timebase" class="select mono">
+                <option value="50us">50 µs/div</option>
+                <option value="200us" selected>200 µs/div</option>
+                <option value="1ms">1 ms/div</option>
+                <option value="2ms">2 ms/div</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sel-trigger" class="field__label">Trigger</label>
+              <select id="sel-trigger" class="select mono">
+                <option value="falling">Falling Edge</option>
+                <option value="glitch">Glitch (&lt;20 µs)</option>
+                <option value="sag">V_sag (&lt;10.5V)</option>
+              </select>
+            </div>
+          </div>
+          <div class="kv-row">
+            <span class="kv-row__key mono">Cursors ΔT / ΔV</span>
+            <span class="kv-row__val" id="scope-delta">ΔT: 192 µs · ΔV: -2.40 V</span>
+          </div>
+          <button type="button" id="btn-single-shot" class="btn btn--cyan btn--full">Single-Shot Capture</button>
+        </section>
+
+        <!-- 2. Custom Wiegand Bit-Builder -->
+        <section id="p2-builder" class="card card--compact" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">Custom Wiegand Bit-Builder</span>
+            <span class="pill pill--ok">24–64 Bit</span>
+          </div>
+          <div class="field">
+            <label for="sel-bitlen" class="field__label">Frame Bit Length</label>
+            <select id="sel-bitlen" class="select mono">
+              <option value="26">26-bit (H10301)</option>
+              <option value="34">34-bit Corporate</option>
+              <option value="37" selected>37-bit (H10302/04)</option>
+              <option value="48">48-bit Custom</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 2px; height: 18px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border-subtle);" aria-label="Bit Mask Visualization">
+            <div style="width: 6%; background: #10B981;" title="Even Parity"></div>
+            <div style="width: 40%; background: #06B6D4;" title="Facility Code"></div>
+            <div style="width: 48%; background: #3B82F6;" title="Card Number"></div>
+            <div style="width: 6%; background: #F59E0B;" title="Odd Parity"></div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-row__key">Live Test HEX</span><span class="kv-row__val">0x1A3F204C91</span></div>
+            <div class="kv-row"><span class="kv-row__key">Decoded Output</span><span class="kv-row__val" id="builder-out">37-bit · FC 2048 · CN 819421</span></div>
+          </div>
+          <button type="button" id="btn-save-wgfmt" class="btn btn--primary btn--full">Save &amp; Export .wgfmt</button>
+        </section>
+
+        <!-- 3. Custom SCBK Provisioning -->
+        <section id="p2-scbk" class="card card--compact card--accent-osdp" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">Custom SCBK Provisioning</span>
+            <span class="pill pill--ok">Keychain Locked</span>
+          </div>
+          <div class="list-group">
+            <div class="list-row">
+              <div><div class="list-row__title mono">Slot 0 · HQ West Wing</div><div class="list-row__sub mono">AES-128: •••• 7F3A</div></div>
+              <span class="pill pill--ok">ACTIVE</span>
+            </div>
+            <div class="list-row">
+              <div><div class="list-row__title mono">Slot 1 · Lab Annex</div><div class="list-row__sub mono">AES-128: •••• 91C0</div></div>
+              <span class="pill">READY</span>
+            </div>
+          </div>
+          <button type="button" id="btn-gen-scbk" class="btn btn--secondary btn--full">Generate Random AES-128 Key</button>
+          <button type="button" id="btn-rotate-scbk" class="btn btn--primary btn--full">Run 3-Step osdp_KEYSET Rotation</button>
+        </section>
+
+        <!-- 4. RS-485 Collision -->
+        <section id="p2-collision" class="card card--compact card--accent-fault" style="display: none;">
+          <div class="status-banner status-banner--danger">
+            <div class="status-banner__lead">
+              <span class="pulse-dot"></span>
+              <span class="status-banner__text">CONFLICT: 2 PDs on Addr 0x02</span>
+            </div>
+            <span class="pill pill--fault">COLLISION</span>
+          </div>
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 84" style="height: 84px;" aria-label="Bus Contention Timeline">
+              <text x="24" y="13" fill="#67E8F9" font-size="9" font-family="monospace">PD-A (0x02)</text>
+              <rect x="24" y="20" width="84" height="16" rx="2" fill="rgba(6,182,212,0.35)" stroke="#06B6D4" />
+              <rect x="86" y="42" width="90" height="16" rx="2" fill="rgba(239,68,68,0.45)" stroke="#EF4444" />
+              <text x="86" y="74" fill="#FCA5A5" font-size="9" font-family="monospace">Contention Overlap (PD-B 0x02)</text>
+            </svg>
+          </div>
+          <div class="kv-row">
+            <span class="kv-row__key">Fail-Safe Biasing</span>
+            <span class="kv-row__val">OK (+240 mV idle)</span>
+          </div>
+        </section>
+
+        <!-- 5. TDR Cable Estimator -->
+        <section id="p2-tdr" class="card card--compact" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">TDR Cable Estimator</span>
+            <span class="pill pill--cyan">VoP 0.66 · 22 AWG</span>
+          </div>
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 88" style="height: 88px;" aria-label="TDR Pulse-Echo Trace">
+              <text x="24" y="14" fill="#94A3B8" font-size="9" font-family="monospace">TX</text>
+              <text x="174" y="14" fill="#FCA5A5" font-size="9" font-family="monospace">Echo Peak (Open)</text>
+              <path d="M4,68 H30 L38,24 L46,68 H190 L200,28 L210,68 H316" fill="none" stroke="#06B6D4" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">Fault Distance</span>
+              <span class="telemetry-cell__value">142 ft</span>
+              <span class="telemetry-cell__sub">43.3 meters</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">Classification</span>
+              <span class="telemetry-cell__value" style="color: var(--led-amber);">OPEN</span>
+              <span class="telemetry-cell__sub">D1 Conductor</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. BLE Current Clamp -->
+        <section id="p2-clamp" class="card card--compact card--accent-lock" style="display: none;">
+          <div class="kv-row">
+            <span class="section-title">BLE Current Clamp</span>
+            <span class="pill pill--ok">CLAMP-BT-09 · CONNECTED</span>
+          </div>
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 96" style="height: 96px;" aria-label="Current vs V_lock">
+              <text x="6" y="14" fill="#67E8F9" font-size="9" font-family="monospace">Current (1.85A Peak)</text>
+              <path d="M4,66 H90 L102,22 L132,48 H316" fill="none" stroke="#06B6D4" stroke-width="2" />
+              <path d="M4,28 H90 L102,58 L132,34 H316" fill="none" stroke="#F59E0B" stroke-width="1.8" />
+              <text x="196" y="86" fill="#FDE68A" font-size="9" font-family="monospace">V_lock (9.40V Sag)</text>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">Peak Inrush</span>
+              <span class="telemetry-cell__value">1.85 A</span>
+              <span class="telemetry-cell__sub">@ 45 ms · Idle 120 mA</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">Steady Hold</span>
+              <span class="telemetry-cell__value">480 mA</span>
+              <span class="telemetry-cell__sub">Correlated Sag 9.40V</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab is-active" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const PANELS = ['osdpcheck', 'termlog', 'scope', 'builder', 'scbk', 'collision', 'tdr', 'clamp'];
+
+      function showPanel(name) {
+        PANELS.forEach((p) => {
+          document.getElementById(`p2-${p}`).style.display = p === name ? 'flex' : 'none';
+        });
+        document.querySelectorAll('[data-p2]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.p2 === name);
+        });
+      }
+
+      document.querySelectorAll('[data-p2]').forEach((btn) => {
+        btn.onclick = () => showPanel(btn.dataset.p2);
+      });
+
+      // --- OSDP Check (8 cards Quick, 16 cards Extended) ---
+      let ocRole = 'pd';
+      let ocExtended = false;
+      let ocOpenIdx = -1;
+      const OC_BLOCKS_PD = [
+        { tag: 'line', name: '1. Line & Framing', count: '2/2', st: 'PASS', detail: '0x53 header · CRC-16 OK', items: ['PD-FRM-01 Header 0x53 · PASS', 'PD-FRM-03 CRC-16 check · PASS'] },
+        { tag: 'addr', name: '2. Addressing & Buffer', count: '2/2', st: 'PASS', detail: 'Ignores foreign addr · 128B', items: ['PD-FRM-05 Foreign addr ignored · PASS', 'PD-FRM-07 128B buffer OK · PASS'] },
+        { tag: 'seq', name: '3. Sequence & Retries', count: '2/2', st: 'PASS', detail: 'SEQ 0..3 · Idempotent retry', items: ['PD-SEQ-01 SEQ 0..3 · PASS', 'PD-SEQ-02 Retry idempotency · PASS'] },
+        { tag: 'time', name: '4. Response Timing', count: '1/1', st: 'PASS', detail: 'RTT 2.1 ms (limit ≤200 ms)', items: ['PD-TIM-01 Reply ≤200 ms (2.1 ms) · PASS'] },
+        { tag: 'cmd', name: '5. Identity & Capabilities', count: '3/4 · 1 N/A', st: 'PASS', detail: 'PDID / PDCAP / NAK 0x03 · 1 N/A', items: ['PD-CMD-01 osdp_ID (PDID) · PASS', 'PD-CMD-02 osdp_CAP (PDCAP) · PASS', 'PD-CMD-04 Unknown cmd NAK 0x03 · PASS', 'PD-CMD-05 ISTAT/OSTAT · N/A (No aux inputs)'] },
+        { tag: 'sec', name: '6. Secure Channel Handshake', count: '3/3', st: 'PASS', detail: 'AES-128 4/4 · MAC ×50 · RND', items: ['PD-SEC-01 SC Handshake 4/4 · PASS', 'PD-SEC-02 AES-128 MAC ×50 · PASS', 'PD-SEC-03 RND entropy · PASS'] },
+        { tag: 'key', name: '7. SC Policy & Key Guard', count: '2/2', st: 'PASS', detail: 'Rejects SCBK-D · Blocks plaintext', items: ['PD-SEC-04 Rejects SCBK-D · PASS', 'PD-SEC-05 Blocks plaintext POLL · PASS'] },
+        { tag: 'card', name: '8. Card, LED/Buz & Tamper', count: '3/4 · 1 N/A', st: 'PASS', detail: 'RAW 26b · LED/BUZ · 1 N/A', items: ['PD-CRD-01 osdp_RAW 26b · PASS', 'PD-CTL-01 osdp_LED + BUZ · PASS', 'PD-CRD-04 Tamper LSTATR · PASS', 'PD-CRD-03 Keypad · N/A (No PIN pad)'] }
+      ];
+      const OC_BLOCKS_CP = [
+        { tag: 'line', name: '1. Command Framing', count: '2/2', st: 'PASS', detail: '0x53 header · 128B payload', items: ['CP-FRM-01 Command framing · PASS', 'CP-FRM-02 128B payload · PASS'] },
+        { tag: 'addr', name: '2. Bus Isolation', count: '1/1', st: 'PASS', detail: 'Isolates silent PD address', items: ['CP-ADR-01 Isolates silent PD · PASS'] },
+        { tag: 'seq', name: '3. Sequence & Retries', count: '2/2', st: 'PASS', detail: 'SEQ 0..3 · Handles BUSY/NAK', items: ['CP-SEQ-01 SEQ 0..3 increment · PASS', 'CP-SEQ-03 Handles BUSY/NAK · PASS'] },
+        { tag: 'time', name: '4. Poll Interval', count: '1/1', st: 'PASS', detail: 'Poll <8s · No bus collision', items: ['CP-TIM-01 Poll interval <8s · PASS'] },
+        { tag: 'cmd', name: '5. PDID & PDCAP Read', count: '1/1', st: 'PASS', detail: 'Reads capabilities on join', items: ['CP-CMD-01 Reads PDID/PDCAP · PASS'] },
+        { tag: 'sec', name: '6. SC Downgrade Guard', count: '1/1', st: 'PASS', detail: 'No downgrade on NAK 0x05', items: ['CP-SEC-05 No downgrade on NAK 0x05 · PASS'] },
+        { tag: 'key', name: '7. KEYSET Security', count: '1/1', st: 'PASS', detail: 'No plaintext KEYSET outside install', items: ['CP-KEY-01 No plaintext KEYSET · PASS'] },
+        { tag: 'card', name: '8. Card & Tamper Events', count: '3/3', st: 'PASS', detail: 'Card 26b · Tamper · Power fail', items: ['CP-EVT-01 Card 26b no-dup · PASS', 'CP-EVT-02 Tamper LSTATR · PASS', 'CP-EVT-03 Power fail event · PASS'] }
+      ];
+
+      const OC_BLOCKS_PD_EXT = [
+        { tag: 'line', name: '1. Header & Checksum', count: '2/2', st: 'PASS', detail: '0x53 header · Checksum & CRC', items: ['PD-FRM-01 Header 0x53 · PASS', 'PD-FRM-02 Checksum fallback · PASS'] },
+        { tag: 'line', name: '2. Bad-CRC & Unsolicited', count: '3/3', st: 'PASS', detail: 'Rejects bad CRC · No unsolicited TX', items: ['PD-FRM-03 CRC-16 check · PASS', 'PD-FRM-04 No unsolicited TX · PASS', 'PD-FRM-06 Bad-CRC reject · PASS'] },
+        { tag: 'addr', name: '3. Addressing & 128B Frame', count: '3/3', st: 'PASS', detail: 'Foreign addr · 128B · Turnaround', items: ['PD-FRM-05 Foreign addr · PASS', 'PD-FRM-07 128B buffer · PASS', 'PD-FRM-08 Bus turnaround · PASS'] },
+        { tag: 'seq', name: '4. SEQ & Retry Idempotency', count: '2/2', st: 'PASS', detail: 'SEQ 0..3 · Identical retry', items: ['PD-SEQ-01 SEQ 0..3 · PASS', 'PD-SEQ-02 Retry idempotency · PASS'] },
+        { tag: 'seq', name: '5. BUSY & SEQ Recovery', count: '2/2', st: 'PASS', detail: 'Handles BUSY · Recovers SEQ', items: ['PD-SEQ-03 BUSY state · PASS', 'PD-SEQ-04 SEQ recovery · PASS'] },
+        { tag: 'time', name: '6. Timing & 9s Timeout', count: '2/2', st: 'PASS', detail: 'RTT 2.1 ms · Resets after 9s', items: ['PD-TIM-01 Reply ≤200 ms · PASS', 'PD-TIM-02 9s silence reset · PASS'] },
+        { tag: 'cmd', name: '7. PDID, PDCAP & LSTAT', count: '3/3', st: 'PASS', detail: 'Valid ID, CAP & Status', items: ['PD-CMD-01 osdp_ID · PASS', 'PD-CMD-02 osdp_CAP · PASS', 'PD-CMD-03 osdp_LSTAT · PASS'] },
+        { tag: 'cmd', name: '8. NAK, COMSET & MFG', count: '3/4 · 1 N/A', st: 'PASS', detail: 'NAK 0x03 · COMSET · 1 N/A', items: ['PD-CMD-04 Unknown cmd NAK 0x03 · PASS', 'PD-CMD-06 COMSET persist · PASS', 'PD-CMD-07 MFG cmd · PASS', 'PD-CMD-05 ISTAT/OSTAT · N/A (No aux inputs)'] },
+        { tag: 'sec', name: '9. SC Handshake & ×50 MAC', count: '2/2', st: 'PASS', detail: '4/4 handshake · 50 encrypted polls', items: ['PD-SEC-01 SC Handshake · PASS', 'PD-SEC-02 AES-128 ×50 · PASS'] },
+        { tag: 'sec', name: '10. RND Entropy & SCBK-D', count: '2/2', st: 'PASS', detail: 'Unique RND.B · Rejects SCBK-D', items: ['PD-SEC-03 RND entropy · PASS', 'PD-SEC-04 Rejects SCBK-D · PASS'] },
+        { tag: 'key', name: '11. Plaintext & cUID Guard', count: '2/2', st: 'PASS', detail: 'Blocks plaintext · cUID matches', items: ['PD-SEC-05 Blocks plaintext · PASS', 'PD-SEC-06 cUID vs PDID · PASS'] },
+        { tag: 'key', name: '12. Bad MAC & Cryptogram', count: '2/2', st: 'PASS', detail: 'Drops tampered MAC/cryptogram', items: ['PD-SEC-07 Bad MAC reject · PASS', 'PD-SEC-08 Bad cryptogram · PASS'] },
+        { tag: 'key', name: '13. KEYSET Rotation', count: '2/2', st: 'PASS', detail: 'Accepts KEYSET · Verifies new key', items: ['PD-KEY-01 KEYSET install · PASS', 'PD-KEY-02 New key verify · PASS'] },
+        { tag: 'card', name: '14. LED, Invalid LED & BUZ', count: '3/3', st: 'PASS', detail: 'RGB LED · Rejects bad LED · BUZ', items: ['PD-CTL-01 osdp_LED · PASS', 'PD-CTL-02 Invalid LED NAK · PASS', 'PD-CTL-04 osdp_BUZ · PASS'] },
+        { tag: 'card', name: '15. OUT Relay & Tamper', count: '2/2', st: 'PASS', detail: 'osdp_OUT relay · LSTATR tamper', items: ['PD-CTL-03 osdp_OUT relay · PASS', 'PD-CRD-04 Tamper LSTATR · PASS'] },
+        { tag: 'card', name: '16. Card No-Dup & 9s Clear', count: '3/4 · 1 N/A', st: 'PASS', detail: 'RAW 26b · No-dup · 1 N/A', items: ['PD-CRD-01 osdp_RAW 26b · PASS', 'PD-CRD-02 No-dup on retry · PASS', 'PD-CRD-05 9s card clear · PASS', 'PD-CRD-03 Keypad · N/A (No PIN pad)'] }
+      ];
+      const OC_BLOCKS_CP_EXT = [
+        { tag: 'line', name: '1. Command Framing', count: '2/2', st: 'PASS', detail: '0x53 header · Checksum/CRC', items: ['CP-FRM-01 Command framing · PASS', 'CP-FRM-03 Error handling · PASS'] },
+        { tag: 'line', name: '2. 128B Command Payload', count: '1/1', st: 'PASS', detail: 'Long command buffer OK', items: ['CP-FRM-02 128B payload · PASS'] },
+        { tag: 'addr', name: '3. Silent PD Isolation', count: '1/1', st: 'PASS', detail: 'Offline PD does not stall bus', items: ['CP-ADR-01 Silent PD isolation · PASS'] },
+        { tag: 'addr', name: '4. Multi-Address Polling', count: '1/1', st: 'PASS', detail: 'Polls Addr 0..126 cleanly', items: ['CP-ADR-02 Multi-addr poll · PASS'] },
+        { tag: 'seq', name: '5. SEQ 0..3 & Loss Retry', count: '2/2', st: 'PASS', detail: 'Increments SEQ · Retries lost ACK', items: ['CP-SEQ-01 SEQ 0..3 · PASS', 'CP-SEQ-02 Loss retry · PASS'] },
+        { tag: 'seq', name: '6. BUSY & NAK 0x06 Handling', count: '3/3', st: 'PASS', detail: 'Handles BUSY, NAK 0x05 & 0x06', items: ['CP-SEQ-03 BUSY retry · PASS', 'CP-SEQ-04 NAK 0x05 resync · PASS', 'CP-SEQ-05 NAK 0x06 upgrade · PASS'] },
+        { tag: 'time', name: '7. Poll Timing (<8s)', count: '2/2', st: 'PASS', detail: 'Keeps SC alive · No collision', items: ['CP-TIM-01 Poll <8s · PASS', 'CP-TIM-02 Inter-frame gap · PASS'] },
+        { tag: 'time', name: '8. Turnaround Guard', count: '1/1', st: 'PASS', detail: 'Waits full PD turnaround', items: ['CP-TIM-03 Turnaround guard · PASS'] },
+        { tag: 'cmd', name: '9. PDID & PDCAP Discovery', count: '2/2', st: 'PASS', detail: 'Reads ID and capabilities', items: ['CP-CMD-01 osdp_ID · PASS', 'CP-CMD-02 osdp_CAP · PASS'] },
+        { tag: 'cmd', name: '10. COMSET Baud/Addr', count: '1/1', st: 'PASS', detail: 'Switches baud cleanly', items: ['CP-CMD-03 osdp_COMSET · PASS'] },
+        { tag: 'sec', name: '11. SC Handshake & SCBK-D', count: '3/3', st: 'PASS', detail: 'AES-128 · Flags SCBK-D', items: ['CP-SEC-01 Handshake · PASS', 'CP-SEC-02 Encrypted poll · PASS', 'CP-SEC-04 SCBK-D policy · PASS'] },
+        { tag: 'sec', name: '12. No-Downgrade & Bad MAC', count: '2/2', st: 'PASS', detail: 'No plaintext fallback · Drops bad MAC', items: ['CP-SEC-05 No downgrade · PASS', 'CP-SEC-06 Bad MAC drop · PASS'] },
+        { tag: 'key', name: '13. RND Entropy & Crypt', count: '2/2', st: 'PASS', detail: 'Unique RND.A · Bad crypt reject', items: ['CP-SEC-03 RND.A entropy · PASS', 'CP-SEC-07 Bad crypt reject · PASS'] },
+        { tag: 'key', name: '14. KEYSET Install Policy', count: '2/2', st: 'PASS', detail: 'No plaintext KEYSET · Rotates key', items: ['CP-KEY-01 No plaintext KEYSET · PASS', 'CP-KEY-02 KEYSET rotation · PASS'] },
+        { tag: 'card', name: '15. Card 26b & Keypad', count: '1/2 · 1 N/A', st: 'PASS', detail: 'Card no-dup · 1 N/A (No Keypad)', items: ['CP-EVT-01 Card 26b no-dup · PASS', 'CP-EVT-03 Keypad · N/A (No PIN pad)'] },
+        { tag: 'card', name: '16. Tamper, Power & Bench', count: '2/3 · 1 N/A', st: 'PASS', detail: 'LSTATR events · 1 Bench N/A', items: ['CP-EVT-02 Tamper/Power fail · PASS', 'CP-TIM-04 Multi-PD soak · N/A (Single PD)'] }
+      ];
+
+      function renderOsdpCheck() {
+        const s = ACSStore.loadState();
+        const list = ocRole === 'pd'
+          ? (ocExtended ? OC_BLOCKS_PD_EXT : OC_BLOCKS_PD)
+          : (ocExtended ? OC_BLOCKS_CP_EXT : OC_BLOCKS_CP);
+        document.getElementById('btn-oc-quick').className = ocExtended ? 'btn btn--secondary' : 'btn btn--primary';
+        document.getElementById('btn-oc-ext').className = ocExtended ? 'btn btn--primary' : 'btn btn--secondary';
+        const blocksEl = document.getElementById('oc-blocks');
+        const pill = document.getElementById('oc-verdict-pill');
+        const sumEl = document.getElementById('oc-summary');
+        const prog = document.getElementById('oc-progress');
+        const scopeLbl = document.getElementById('oc-scope-lbl');
+
+        scopeLbl.textContent = ocExtended
+          ? `16 Cards · ${ocRole === 'pd' ? '40 Tests' : '28 Tests'}`
+          : `8 Cards · ${ocRole === 'pd' ? '20 Tests' : '12 Tests'}`;
+
+        let overall = 'PASS';
+        const rows = list.map((b, i) => {
+          let st = b.st;
+          let detail = b.detail;
+          if (s.scenario === 'swap' && b.tag === 'line' && i === 0) { st = 'FAIL'; detail = 'PD replies inverted (H-2: Swap A/B)'; overall = 'FAIL'; }
+          if (s.scenario === 'sag' && b.tag === 'time') { st = 'WARN'; detail = 'RTT spike 185 ms on 9.40V sag (H-10)'; if (overall === 'PASS') overall = 'WARN'; }
+          if (s.scenario === 'scbk' && b.tag === 'sec') { st = 'WARN'; detail = 'Unknown custom SCBK · Key required (H-12)'; if (overall === 'PASS') overall = 'WARN'; }
+          const cls = st === 'FAIL' ? 'pill--fault' : st === 'WARN' ? 'pill--warn' : 'pill--ok';
+          const isOpen = ocOpenIdx === i;
+          return `
+            <div style="background: var(--bg-app); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); overflow: hidden;">
+              <div class="list-row" style="padding: 7px 9px; cursor: pointer; border: none;" data-oc-idx="${i}">
+                <div style="min-width: 0;">
+                  <div class="list-row__title" style="font-size: 11.5px;">${b.name} <span class="mono" style="font-size: 10px; color: var(--text-muted);">(${b.count})</span></div>
+                  <div class="list-row__sub mono" style="font-size: 10px;">${detail}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                  <span class="pill ${cls}">${st}</span>
+                  <span style="font-size: 11px; color: var(--text-muted);">${isOpen ? '▾' : '›'}</span>
+                </div>
+              </div>
+              ${isOpen ? `<div class="mono" style="padding: 6px 9px 8px; border-top: 1px solid var(--border-subtle); font-size: 10px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 3px;">${b.items.map((it) => `<div>• ${it}</div>`).join('')}</div>` : ''}
+            </div>
+          `;
+        });
+        blocksEl.innerHTML = rows.join('');
+        blocksEl.querySelectorAll('[data-oc-idx]').forEach((row) => {
+          row.onclick = () => {
+            const idx = Number(row.dataset.ocIdx);
+            ocOpenIdx = ocOpenIdx === idx ? -1 : idx;
+            renderOsdpCheck();
+          };
+        });
+
+        pill.className = overall === 'FAIL' ? 'pill pill--fault' : overall === 'WARN' ? 'pill pill--warn' : 'pill pill--ok';
+        pill.textContent = overall;
+        prog.style.background = overall === 'FAIL' ? 'var(--status-fault)' : overall === 'WARN' ? 'var(--led-amber)' : 'var(--led-green)';
+        sumEl.textContent = ocRole === 'pd'
+          ? (ocExtended ? 'Checked 38/40 · 2 Bench N/A' : 'Checked 18/20 · 2 N/A · Tap group')
+          : (ocExtended ? 'Checked 26/28 · 2 Bench N/A' : 'Checked 12/12 · Tap group');
+      }
+
+      document.querySelectorAll('[data-oc-role]').forEach((btn) => {
+        btn.onclick = () => {
+          ocRole = btn.dataset.ocRole;
+          document.querySelectorAll('[data-oc-role]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderOsdpCheck();
+        };
+      });
+
+      function runOsdpSuite(ext) {
+        ocExtended = ext;
+        const prog = document.getElementById('oc-progress');
+        prog.style.width = '15%';
+        prog.style.background = 'var(--led-cyan)';
+        setTimeout(() => { prog.style.width = '60%'; }, 220);
+        setTimeout(() => {
+          prog.style.width = '100%';
+          renderOsdpCheck();
+          ACSStore.showToast(`OSDP v2.2 ${ext ? 'Extended' : 'Quick'} Check complete`);
+        }, 520);
+      }
+      document.getElementById('btn-oc-quick').onclick = () => runOsdpSuite(false);
+      document.getElementById('btn-oc-ext').onclick = () => runOsdpSuite(true);
+      document.getElementById('btn-oc-pdf').onclick = () => {
+        ACSStore.showToast('Exported OSDP Field Check PDF (SHA-256 signed)');
+      };
+
+      // --- Terminal Log ---
+      let tlFormat = 'dec';
+      let tlFilter = 'nopoll';
+      let tlPaused = false;
+      const TL_LINES = [
+        { ts: '14:22:08.100', dir: 'poll', bus: 'osdp', color: '#64748B', dec: 'CP→00 osdp_POLL (SEQ 1)', hex: '53 00 08 00 05 60 8C 1A' },
+        { ts: '14:22:08.102', dir: 'poll', bus: 'osdp', color: '#64748B', dec: '←PD00 osdp_ACK (2.1 ms)', hex: '53 80 08 00 05 40 12 9B' },
+        { ts: '14:22:08.140', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→00 osdp_ID (Request PDID)', hex: '53 00 09 00 06 61 00 4A 21' },
+        { ts: '14:22:08.143', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD00 osdp_PDID OUI:00:06:8E Signo40', hex: '53 80 14 00 06 45 00 06 8E ...' },
+        { ts: '14:22:08.165', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→00 osdp_CAP (Capabilities)', hex: '53 00 09 00 07 62 00 91 3B' },
+        { ts: '14:22:08.168', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD00 osdp_PDCAP SC:AES128 LED:RGB', hex: '53 80 1E 00 07 46 01 01 02 ...' },
+        { ts: '14:22:08.190', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: '←PD00 osdp_RAW 26b FC:104 CN:48291', hex: '53 80 12 00 04 50 00 1A 3F 20 40 ...' },
+        { ts: '14:22:08.195', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: 'CP→00 osdp_LED (GRN 1.5s) + BUZ (1×)', hex: '53 00 16 00 05 69 00 02 01 ...' },
+        { ts: '14:22:08.240', dir: 'poll', bus: 'osdp', color: '#64748B', dec: 'CP→00 osdp_POLL (SEQ 2)', hex: '53 00 08 00 06 60 31 0F' },
+        { ts: '14:22:08.242', dir: 'poll', bus: 'osdp', color: '#64748B', dec: '←PD00 osdp_ACK (2.0 ms)', hex: '53 80 08 00 06 40 A4 82' },
+        { ts: '14:22:09.040', dir: 'wg', bus: 'wg', color: '#C084FC', dec: 'WG 26b D0/D1 50µs · 0x1A3F204 (Parity OK)', hex: 'WG[26]: 1101000111111001000000100' },
+        { ts: '14:22:09.310', dir: 'wg', bus: 'wg', color: '#C084FC', dec: 'WG 34b D0/D1 51µs · FC:415 CN:16900', hex: 'WG[34]: 0x0019F4204 (Parity OK)' },
+        { ts: '14:22:09.850', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→01 osdp_LSTAT (Tamper/Power)', hex: '53 01 08 00 04 64 11 C2' },
+        { ts: '14:22:09.853', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD01 osdp_LSTATR Tamper:OK Pwr:OK', hex: '53 81 0A 00 04 48 00 00 3F 10' },
+        { ts: '14:22:10.312', dir: 'err', bus: 'osdp', color: '#FDE68A', dec: '←PD01 osdp_NAK 0x05 (Unexpected SEQ)', hex: '53 81 09 00 04 41 05 7E 2C' },
+        { ts: '14:22:10.480', dir: 'err', bus: 'osdp', color: '#FCA5A5', dec: '←PD01 CRC-16 Error (Noise burst 180µs)', hex: '53 81 0B 00 04 40 FF E2 [BAD CRC]' },
+        { ts: '14:22:11.005', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→00 osdp_CHLNG (SCBK-D RND.A)', hex: '53 00 14 00 08 76 00 9A 4B ...' },
+        { ts: '14:22:11.008', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD00 osdp_CCRYPT (RND.B + cUID)', hex: '53 80 28 00 08 76 01 4C 10 ...' },
+        { ts: '14:22:11.012', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→00 osdp_SCRYPT (MAC_I + Cryptogram)', hex: '53 00 18 00 09 77 00 88 2A ...' },
+        { ts: '14:22:11.015', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD00 osdp_RMAC_I (SC Session ACTIVE)', hex: '53 80 18 00 09 78 00 19 5F ...' },
+        { ts: '14:22:11.420', dir: 'err', bus: 'osdp', color: '#FDE68A', dec: '←PD02 osdp_NAK 0x06 (SC Required)', hex: '53 82 09 00 04 41 06 8A 11' },
+        { ts: '14:22:12.010', dir: 'wg', bus: 'wg', color: '#C084FC', dec: 'WG 37b Corp-1000 · FC:2048 CN:194820', hex: 'WG[37]: 0x08002F904 (Parity OK)' },
+        { ts: '14:22:12.505', dir: 'ev', bus: 'osdp', color: '#67E8F9', dec: 'CP→00 osdp_COMSET Addr:00 115200bps', hex: '53 00 0D 00 05 6E 00 00 C2 01 00 ...' },
+        { ts: '14:22:12.509', dir: 'ev', bus: 'osdp', color: '#6EE7B7', dec: '←PD00 osdp_COM (Confirmed 115200bps)', hex: '53 80 0D 00 05 54 00 00 C2 01 00 ...' }
+      ];
+
+      function renderTermLog() {
+        const box = document.getElementById('tl-console');
+        const items = TL_LINES.filter((l) => {
+          if (tlFilter === 'nopoll') return l.dir !== 'poll';
+          if (tlFilter === 'err') return l.dir === 'err';
+          if (tlFilter === 'wg') return l.bus === 'wg';
+          return true;
+        });
+        if (!items.length) {
+          box.innerHTML = '<div style="color: var(--text-muted);">Buffer cleared. Waiting for frames...</div>';
+          return;
+        }
+        box.innerHTML = items.map((l) => `
+          <div style="color: ${l.color};"><span style="color: #475569;">${l.ts}</span> ${tlFormat === 'hex' ? l.hex : l.dec}</div>
+        `).join('');
+      }
+
+      document.querySelectorAll('[data-tl-fmt]').forEach((btn) => {
+        btn.onclick = () => {
+          tlFormat = btn.dataset.tlFmt;
+          document.querySelectorAll('[data-tl-fmt]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTermLog();
+        };
+      });
+      document.querySelectorAll('[data-tl-flt]').forEach((btn) => {
+        btn.onclick = () => {
+          tlFilter = btn.dataset.tlFlt;
+          document.querySelectorAll('[data-tl-flt]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTermLog();
+        };
+      });
+      document.getElementById('btn-tl-pause').onclick = (e) => {
+        tlPaused = !tlPaused;
+        e.target.textContent = tlPaused ? 'Resume' : 'Pause';
+        ACSStore.showToast(tlPaused ? 'Terminal capture frozen' : 'Terminal capture resumed');
+      };
+      document.getElementById('btn-tl-clear').onclick = () => {
+        TL_LINES.length = 0;
+        renderTermLog();
+      };
+      document.getElementById('btn-tl-export').onclick = () => {
+        const text = TL_LINES.map((l) => `${l.ts} | ${l.dec} | ${l.hex}`).join('\n');
+        const blob = new Blob([text + '\n'], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ft10_bus_trace.log';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        ACSStore.showToast('Exported ft10_bus_trace.log');
+      };
+
+      window.addEventListener('acs:statechange', renderOsdpCheck);
+      renderOsdpCheck();
+      renderTermLog();
+
+      document.getElementById('sel-timebase').onchange = (e) => {
+        const map = { '50us': 'ΔT: 48 µs', '200us': 'ΔT: 192 µs', '1ms': 'ΔT: 960 µs', '2ms': 'ΔT: 1.92 ms' };
+        document.getElementById('scope-delta').textContent = `${map[e.target.value]} · ΔV: -2.40 V`;
+      };
+
+      document.getElementById('btn-single-shot').onclick = () => {
+        ACSStore.showToast('Captured 100 kS/s frame to offline report');
+      };
+
+      document.getElementById('sel-bitlen').onchange = (e) => {
+        document.getElementById('builder-out').textContent = `${e.target.value}-bit · FC 2048 · CN 819421`;
+      };
+
+      document.getElementById('btn-save-wgfmt').onclick = () => {
+        ACSStore.showToast('Saved custom .wgfmt template locally');
+      };
+
+      document.getElementById('btn-gen-scbk').onclick = () => {
+        ACSStore.showToast('Generated AES-128 SCBK & stored in Keychain');
+      };
+
+      document.getElementById('btn-rotate-scbk').onclick = () => {
+        ACSStore.showToast('osdp_KEYSET complete · SC ON verified');
+      };
+    })();
+  </script>
+</body>
+</html>

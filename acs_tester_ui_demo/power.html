@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS FT-1.0 — Power, Lock Sense &amp; Cable Health</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Simulator Controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">ACS FT-1.0 Simulator</h2>
+        <p class="demo-panel__desc">Personal installer dongle <span class="mono">FT-1.0_SN4092</span>. Switch fault scenarios live across all screens.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip is-active" data-scenario="pass">PASS (Normal)</button>
+          <button type="button" class="demo-chip" data-scenario="swap">D0/D1 Swap</button>
+          <button type="button" class="demo-chip" data-scenario="sag">PSU-Sag</button>
+          <button type="button" class="demo-chip" data-scenario="scbk">Unknown SCBK</button>
+        </div>
+        <button type="button" id="btn-reset-demo" class="demo-chip demo-chip--danger">Reset Demo</button>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Prototype Screens">
+          <a class="demo-nav-link" href="index.html"><span>1. My FT-1.0 BLE</span><span class="demo-nav-tag">BLE</span></a>
+          <a class="demo-nav-link" href="dashboard.html"><span>2. 15s Auto-Diagnose</span><span class="demo-nav-tag">WIZ</span></a>
+          <a class="demo-nav-link" href="wiegand.html"><span>3. Wiegand (WG 6P)</span><span class="demo-nav-tag">WG</span></a>
+          <a class="demo-nav-link" href="osdp.html"><span>4. OSDP v2.2</span><span class="demo-nav-tag">OSDP</span></a>
+          <a class="demo-nav-link is-active" href="power.html"><span>4. Power &amp; Lock</span><span class="demo-nav-tag">PWR</span></a>
+          <a class="demo-nav-link" href="logs.html"><span>5. Black-Box &amp; PDF</span><span class="demo-nav-tag">LOG</span></a>
+          <a class="demo-nav-link" href="ota.html"><span>6. Signed OTA</span><span class="demo-nav-tag">OTA</span></a>
+          <a class="demo-nav-link" href="phase2.html"><span>7. Phase 2 Pro Tools</span><span class="demo-nav-tag">PRO</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="Power, Lock Sense & Cable Health">
+      <div class="phone-notch">
+        <span>09:41</span>
+        <div class="phone-notch__pill"></div>
+        <span class="mono">BLE 5.3</span>
+      </div>
+
+      <header class="hw-header">
+        <div class="hw-header__row">
+          <div class="hw-header__id">
+            <span class="hw-header__sn" id="hdr-sn">FT-1.0_SN4092</span>
+            <span class="hw-header__rssi" id="hdr-rssi">-52 dBm</span>
+          </div>
+          <div class="hw-leds" aria-label="Hardware RGB LEDs">
+            <span class="hw-led"><span id="hdr-led-1" class="hw-led__dot hw-led__dot--green"></span>PWR</span>
+            <span class="hw-led"><span id="hdr-led-2" class="hw-led__dot hw-led__dot--cyan"></span>BUS</span>
+            <span class="hw-led"><span id="hdr-led-3" class="hw-led__dot hw-led__dot--amber"></span>LOG</span>
+          </div>
+        </div>
+        <div class="hw-badges">
+          <span class="hw-badge hw-badge--cloud">ZERO-CLOUD · AIRPLANE OK</span>
+          <span class="hw-badge hw-badge--rec" id="hdr-rec">.ebbx REC ● 14h 22m</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Sag / FACP Alert Banner -->
+        <div id="pwr-sag-banner" class="status-banner status-banner--warn" style="display: none;">
+          <div class="status-banner__lead">
+            <span class="pulse-dot"></span>
+            <div>
+              <div class="status-banner__text">PSU-SAG 9.40V (210 ms)</div>
+              <div style="font-size: 11px;">Check FACP / ACM8 PTC &amp; lock wire gauge</div>
+            </div>
+          </div>
+          <span class="pill pill--warn">SAG</span>
+        </div>
+
+        <!-- Dual Voltmeter -->
+        <section class="card card--compact card--accent-lock">
+          <div class="kv-row">
+            <span class="section-title">Dual Voltmeter (WG + LOCK 2P)</span>
+            <div class="segmented" style="width: 164px;">
+              <button type="button" id="btn-lock-dc" class="segmented__btn is-active">DC</button>
+              <button type="button" id="btn-lock-ac" class="segmented__btn">24VAC RMS</button>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">V_reader (WG VDC)</span>
+              <span class="telemetry-cell__value" id="val-vreader">12.18 V</span>
+              <span class="telemetry-cell__sub">Min 11.85V · Max 12.24V</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-cell__label">V_lock (LOCK+ / -)</span>
+              <span class="telemetry-cell__value" id="val-vlock">24.10 V</span>
+              <span class="telemetry-cell__sub" id="sub-vlock">0–30V Diff · Steady</span>
+            </div>
+          </div>
+
+          <!-- Live Sag Sparkline -->
+          <div class="scope-box">
+            <svg class="scope-svg" viewBox="0 0 320 64" aria-label="Lock Voltage Sag Sparkline">
+              <line x1="0" y1="46" x2="320" y2="46" stroke="#EF4444" stroke-width="1" stroke-dasharray="4 3" opacity="0.7" />
+              <path id="sag-sparkline" d="M4,18 L220,18 L230,22 L260,22 L270,18 L316,18" fill="none" stroke="#EAB308" stroke-width="2" />
+              <text x="6" y="12" fill="#94A3B8" font-size="8" font-family="monospace">V_lock</text>
+              <text x="234" y="57" fill="#FCA5A5" font-size="8" font-family="monospace">Threshold 10.5V</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Access Cycle Timeline -->
+        <section class="card card--compact">
+          <div class="kv-row">
+            <span class="section-title">Lock Relay &amp; Access Cycle</span>
+            <span class="pill pill--ok">Latency 42 ms</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-row__key mono">14:22:08.190</span><span class="kv-row__val">Card Read (FC 104 / CN 48291)</span></div>
+            <div class="kv-row"><span class="kv-row__key mono">14:22:08.232</span><span class="kv-row__val">Grant · Relay Closed (+42 ms)</span></div>
+            <div class="kv-row"><span class="kv-row__key mono">14:22:08.245</span><span class="kv-row__val" id="cycle-inrush">Lock Strike Inrush (Steady)</span></div>
+            <div class="kv-row"><span class="kv-row__key mono">14:22:09.110</span><span class="kv-row__val">DPS: Door Opened · REX: Idle</span></div>
+          </div>
+        </section>
+
+        <!-- De-energized Cable Test -->
+        <section class="card card--compact card--accent-pwr">
+          <div class="kv-row">
+            <span class="section-title">De-Energized Cable Test</span>
+            <span class="pill pill--warn" id="interlock-pill">LIVE &gt;2V LOCKED</span>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="list-row__title">De-Energize Line (Safety Interlock)</div>
+              <div class="list-row__sub">Disconnect panel power before Ω/Continuity test</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="chk-deenergized" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <button type="button" id="btn-cable-test" class="btn btn--primary btn--full">Run Cable Test (Continuity / Short / 120Ω)</button>
+          <div class="kv-list" id="cable-results">
+            <div class="kv-row"><span class="kv-row__key">Continuity</span><span class="kv-row__val" style="color: var(--led-green);">PASS (All Conductors)</span></div>
+            <div class="kv-row"><span class="kv-row__key">Any-to-Any Short</span><span class="kv-row__val" style="color: var(--led-green);">PASS (None)</span></div>
+            <div class="kv-row"><span class="kv-row__key">Loop Resistance</span><span class="kv-row__val">4.2 Ω</span></div>
+            <div class="kv-row"><span class="kv-row__key">RS-485 120Ω Classifier</span><span class="kv-row__val" style="color: var(--led-green);">120Ω OK (119.4 Ω)</span></div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Main Navigation">
+        <a class="nav-tab is-active" href="dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Monitor</span>
+        </a>
+        <a class="nav-tab" href="logs.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Black-Box</span>
+        </a>
+        <a class="nav-tab" href="ota.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const btnDc = document.getElementById('btn-lock-dc');
+      const btnAc = document.getElementById('btn-lock-ac');
+      const chkDe = document.getElementById('chk-deenergized');
+      const cableBtn = document.getElementById('btn-cable-test');
+
+      function render() {
+        const s = ACSStore.loadState();
+        const isDc = s.lockMode === 'DC';
+        btnDc.classList.toggle('is-active', isDc);
+        btnAc.classList.toggle('is-active', !isDc);
+
+        const sagBanner = document.getElementById('pwr-sag-banner');
+        const valVlock = document.getElementById('val-vlock');
+        const subVlock = document.getElementById('sub-vlock');
+        const spark = document.getElementById('sag-sparkline');
+        const inrush = document.getElementById('cycle-inrush');
+
+        if (s.scenario === 'sag') {
+          sagBanner.style.display = 'flex';
+          valVlock.textContent = isDc ? '9.40 V' : '18.6 VAC';
+          valVlock.style.color = 'var(--led-amber)';
+          subVlock.textContent = 'Min Sag 9.40V @ 210 ms';
+          spark.setAttribute('d', 'M4,18 L140,18 L152,52 L215,52 L228,18 L316,18');
+          spark.setAttribute('stroke', '#F59E0B');
+          inrush.textContent = 'Lock Strike Inrush (9.40V Sag)';
+          inrush.style.color = 'var(--led-amber)';
+        } else {
+          sagBanner.style.display = 'none';
+          valVlock.textContent = isDc ? '24.10 V' : '24.2 VAC';
+          valVlock.style.color = 'var(--text-primary)';
+          subVlock.textContent = isDc ? '0–30V Diff · Steady DC' : '0–30V Diff · 60Hz RMS';
+          spark.setAttribute('d', 'M4,18 L220,18 L230,22 L260,22 L270,18 L316,18');
+          spark.setAttribute('stroke', '#EAB308');
+          inrush.textContent = 'Lock Strike Inrush (Steady)';
+          inrush.style.color = 'var(--text-primary)';
+        }
+
+        chkDe.checked = s.deenergized;
+        const interlockPill = document.getElementById('interlock-pill');
+        if (s.deenergized) {
+          interlockPill.className = 'pill pill--ok';
+          interlockPill.textContent = '0.0V SAFE';
+        } else {
+          interlockPill.className = 'pill pill--warn';
+          interlockPill.textContent = 'LIVE >2V LOCKED';
+        }
+      }
+
+      btnDc.onclick = () => { ACSStore.updateState({ lockMode: 'DC' }); render(); };
+      btnAc.onclick = () => { ACSStore.updateState({ lockMode: '24VAC' }); render(); };
+
+      chkDe.onchange = (e) => {
+        ACSStore.updateState({ deenergized: e.target.checked });
+        render();
+      };
+
+      cableBtn.onclick = () => {
+        const s = ACSStore.loadState();
+        if (!s.deenergized) {
+          ACSStore.showToast('Blocked: De-energize line (>2V) before Ω/Continuity test!');
+          return;
+        }
+        ACSStore.showToast('Cable Test PASS: 4.2 Ω loop, 119.4 Ω term, 0 shorts');
+      };
+
+      window.addEventListener('acs:statechange', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

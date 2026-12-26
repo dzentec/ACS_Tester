@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ACS Field Tester (Model FT-1.0) — App User Guide v1.0</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  :root {
+    --bg-dark: #0a1419;
+    --teal: #0b6e78;
+    --cyan: #0891b2;
+    --cyan-soft: #e6f6f8;
+    --green: #16a34a;
+    --amber: #d97706;
+    --orange: #f97316;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #dbe4ea;
+    --surface: #f4f8fa;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); background: #fff; font-size: 8.8pt; line-height: 1.42;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    display: flex; flex-direction: column;
+    background: #fff;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(155deg, #071015 0%, #0d212b 58%, #0a171e 100%);
+    color: #fff; padding: 16mm 16mm 14mm; justify-content: space-between;
+  }
+  .cover-badge {
+    display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #5eead4; background: rgba(21,163,176,0.14);
+    border: 1px solid rgba(94,234,212,0.35); padding: 4px 10px; border-radius: 999px;
+  }
+  .cover-kicker { font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; margin: 12px 0 4px; font-weight: 600; }
+  .cover h1 { font-size: 27pt; font-weight: 800; line-height: 1.08; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .cover-lead { font-size: 10.5pt; color: #cbd5e1; max-width: 170mm; margin: 0 0 12px; }
+  .cover-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cover-chip { font-size: 7.5pt; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); padding: 3px 9px; border-radius: 5px; }
+  .cover-hero {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 12px; align-items: center;
+  }
+  .cover-photo { width: 100%; border-radius: 0; border: 1px solid rgba(255,255,255,0.15); display: block; }
+  .spec-box { background: rgba(10,20,25,0.75); border: 1px solid rgba(94,234,212,0.22); border-radius: 7px; padding: 8px 10px; margin-bottom: 7px; }
+  .spec-box:last-child { margin-bottom: 0; }
+  .spec-box .k { font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.1em; color: #5eead4; font-weight: 700; }
+  .spec-box .v { font-size: 11.5pt; font-weight: 800; color: #fff; margin: 1px 0; }
+  .spec-box .s { font-size: 7.4pt; color: #94a3b8; }
+
+  .legend-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .leg-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 7px 8px; }
+  .leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .leg-title { font-size: 7.4pt; font-weight: 700; color: #fff; }
+  .leg-sub { font-size: 6.8pt; color: #94a3b8; margin-top: 2px; }
+
+  .cover-foot { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 9px; display: flex; justify-content: space-between; font-size: 7.5pt; color: #94a3b8; }
+
+  /* Inner Pages */
+  .inner { padding: 12mm 14mm 13mm; }
+  .top-stripe { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+  .foot { position: absolute; bottom: 5.5mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 7.2pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; margin-bottom: 10px; }
+  .page-head h2 { margin: 0; font-size: 13pt; font-weight: 800; color: var(--ink); }
+  .page-head .tag { font-family: Consolas, monospace; font-size: 8pt; font-weight: 700; color: var(--teal); }
+
+  /* Screen Guide Block (2 per A4 page) */
+  .guide-row {
+    display: grid; grid-template-columns: 58mm 1fr; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 10px; align-items: start;
+  }
+  .guide-row.rev { grid-template-columns: 1fr 58mm; }
+  .shot-wrap {
+    background: #0b0f14; border-radius: 0; padding: 3px;
+    border: 1.5px solid #1e293b; box-shadow: 0 4px 12px rgba(15,23,42,0.14);
+  }
+  .shot-wrap img { width: 100%; height: auto; max-height: 112mm; object-fit: contain; display: block; border-radius: 0; }
+  .step-num { font-family: Consolas, monospace; font-size: 7.5pt; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; }
+  .guide-body h3 { margin: 2px 0 4px; font-size: 11.2pt; font-weight: 800; color: var(--ink); }
+  .guide-body p { margin: 0 0 6px; font-size: 8.2pt; color: var(--ink-2); }
+  .feat-list { margin: 0; padding-left: 14px; font-size: 8pt; color: var(--ink-2); }
+  .feat-list li { margin-bottom: 3.5px; }
+  .feat-list strong { color: var(--ink); }
+  code { font-family: Consolas, monospace; font-size: 7.6pt; background: #e8eff4; border: 1px solid #d1dde6; border-radius: 3px; padding: 0 3px; color: #0f172a; }
+  .tip-box {
+    margin-top: 6px; background: var(--cyan-soft); border-left: 3px solid var(--teal);
+    padding: 5px 8px; border-radius: 0 4px 4px 0; font-size: 7.6pt; color: var(--ink-2);
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER & OVERVIEW -->
+<section class="page cover">
+  <div>
+    <span class="cover-badge">Field Installer &amp; Integrator Manual · v1.0</span>
+    <div class="cover-kicker">Model FT-1.0 · 13-Pin / 4-Block Hybrid Access Control Analyzer</div>
+    <h1>ACS Field Tester App User Guide</h1>
+    <p class="cover-lead">
+      Step-by-step BLE commissioning, 15-second door auto-diagnosis, Wiegand &amp; OSDP v2.2 bus analysis,
+      3-rail voltage &amp; lock-sag capture, 7-day .ebbx Black-Box forensics, and signed OTA updates.
+    </p>
+    <div class="cover-chips">
+      <span class="cover-chip">WG 6P Parallel Hi-Z (≥100 kΩ)</span>
+      <span class="cover-chip">OSDP v2.2 Single-Port 3P (120Ω Sw)</span>
+      <span class="cover-chip">PWR 2P (5–48V) + LOCK 2P (0–30V AC/DC)</span>
+      <span class="cover-chip">Bottom USB-C · Airplane OK</span>
+      <span class="cover-chip">ECDSA Signed OTA + 60s Rollback</span>
+    </div>
+
+    <div class="cover-hero">
+      <img class="cover-photo" src="ACS_Tester_v3.jpeg" alt="ACS Field Tester Hardware Unit">
+      <div>
+        <div class="spec-box">
+          <div class="k">3-Tab Navigation</div>
+          <div class="v">Monitor · Black-Box · System</div>
+          <div class="s">Consistent 3-tab bottom bar across every screen; dedicated detail views use ← Back</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">15s Auto-Diagnose</div>
+          <div class="v">5-Step Commissioning Pipeline</div>
+          <div class="s">Wiring polarity, 120Ω term, OSDP baud/addr, Secure Channel &amp; lock sag in one tap</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">7-Day .ebbx Black-Box</div>
+          <div class="v">AES-256-GCM Local Forensics</div>
+          <div class="s">Per-port fault rules, 500 Hz sag oscillograms, JSONL export &amp; offline PDF reports</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-grid">
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#f97316;"></span>PWR 2P</div>
+        <div class="leg-sub">5–48V Aux Input · Reverse Guard</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#eab308;"></span>LOCK 2P</div>
+        <div class="leg-sub">0–30V AC/DC · Sag &amp; Inrush</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#06b6d4;"></span>READER WG</div>
+        <div class="leg-sub">5V/12V/24V +V · Brownout</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#10b981;"></span>WIEGAND</div>
+        <div class="leg-sub">D0/D1 Sniff &amp; Open-Drain TX</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#a855f7;"></span>OSDP v2.2</div>
+        <div class="leg-sub">RS-485 3P · Sniff / ACU / PD</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span>ACS Field Tester (Model FT-1.0) · Mobile App User Guide v1.0</span>
+    <span>Zero-Cloud Offline Architecture · Page 1 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 2: SCREENS 1 & 2 -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>1. BLE Discovery &amp; 15-Second Auto-Diagnose</h2>
+    <span class="tag">SCREENS 01 – 02</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/01_ble.png" alt="BLE Connect Screen">
+    </div>
+    <div class="guide-body">
+      <div class="step-num">Screen 01 · index.html</div>
+      <h3>BLE Connect &amp; Dongle Handshake</h3>
+      <p>
+        Personal installer dongle workflow powered directly from the 5–48V bus or USB-C. No fleet management clutter—pair with your FT-1.0 in one tap.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Scan BLE &amp; Connect:</strong> Discovers nearby <code>FT-1.0_SN4092</code> via BLE 5.3 with live RSSI signal strength.</li>
+        <li><strong>HMAC-SHA256 Handshake:</strong> Displays real-time mutual authentication log before opening Monitor.</li>
+        <li><strong>Locate Dongle:</strong> Triggers <code>3× Beep &amp; Flash RGB LEDs</code> to identify your tool in crowded IDF/MDF closets.</li>
+        <li><strong>BLE State Simulator:</strong> Prototype supports <code>Ready</code>, <code>Scanning</code>, and <code>Out of Range</code> states.</li>
+      </ul>
+      <div class="tip-box">
+        <strong>Field Tip:</strong> Connect USB-C power bank if the door panel power supply is tripped or unpowered during rough-in.
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Screen 02 · dashboard.html</div>
+      <h3>Monitor &amp; 15s Auto-Diagnose</h3>
+      <p>
+        Main commissioning hub. Delivers an instant 2-line verdict banner, 5-step hardware check cards, clickable voltage/bus cards, and 1-tap offline PDF reporting.
+      </p>
+      <ul class="feat-list">
+        <li><strong>2-Line Verdict Banner:</strong> <code>PASS · All 5 Checks Passed · Door Ready</code> and execution time (<code>11.4s · Zero-Cloud Local</code>).</li>
+        <li><strong>5-Step Pipeline Cards:</strong> Wiring Polarity, 120Ω Termination, OSDP Baud/Addr, Secure Channel &amp; Lock Sag.</li>
+        <li><strong>3 Voltage Cards + Scope:</strong> Tap <code>PWR (PWR 2P)</code>, <code>LOCK (LOCK 2P)</code>, <code>READER (WG +V)</code>, or <code>LOCK INRUSH SCOPE</code>.</li>
+        <li><strong>Dedicated Bus Cards:</strong> Tap <code>WIEGAND (WG 6P)</code> or <code>OSDP v2.2 (RS-485)</code> to open full-screen analyzers.</li>
+        <li><strong>1-Tap PDF Report:</strong> Full-width button opens modal where you enter <code>Door ID / Name</code> and export offline.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/02_dashboard.png" alt="Monitor Dashboard">
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>ACS Field Tester (FT-1.0) · App User Guide v1.0</span>
+    <span>Page 2 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 3: SCREENS 3 & 4 -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>2. Voltage Telemetry, Black-Box Rules &amp; Lock Inrush</h2>
+    <span class="tag">SCREENS 03 – 04</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/03_port_pwr.png" alt="Port Detail Telemetry">
+    </div>
+    <div class="guide-body">
+      <div class="step-num">Screen 03 · port-detail.html (?ch=vpwr / vlock / vreader)</div>
+      <h3>Per-Port Live Telemetry &amp; Black-Box Rules</h3>
+      <p>
+        Tapping any voltage card opens a dedicated 500 Hz live waveform screen with <code>MIN / AVG / MAX</code> stats, port configuration, and <code>.ebbx</code> fault triggers.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Live SVG Oscillogram:</strong> Switch between <code>10s</code> and <code>1m</code> windows or <code>Pause</code> to inspect transients.</li>
+        <li><strong>Port Configuration:</strong> Set nominal rail (<code>5V/12V/24V/48V</code>), <code>Lock Supply Type</code>, <code>Auto DC / 24VAC RMS</code>, and <code>FACP 0V Hold-Off</code>.</li>
+        <li><strong>Black-Box Error Rules (.ebbx):</strong> Define exact fault thresholds (<code>Undervoltage</code>, <code>Overvoltage</code>, <code>Strike Sag</code>, <code>Max Drop ΔV</code>, <code>Ripple mVpp</code>) and debounce duration (<code>10/50/200 ms</code>).</li>
+      </ul>
+      <div class="tip-box">
+        <strong>Color Coding:</strong> Orange = <code>PWR 2P</code>, Amber = <code>LOCK 2P</code>, Cyan = <code>READER (WG +V)</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Screen 04 · power.html</div>
+      <h3>Power &amp; Lock Inrush Oscillogram</h3>
+      <p>
+        Dedicated differential lock analyzer (<code>0–30V AC/DC</code>) to catch solenoid/maglock voltage sag during door release—the #1 cause of panel reboots.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Dual Voltmeter:</strong> Simultaneous live readout of <code>V_reader (WG VDC)</code> and <code>V_lock (LOCK 2P)</code> with <code>DC / 24VAC RMS</code> toggle.</li>
+        <li><strong>500 Hz Sag Oscillogram:</strong> Visualizes inrush dip (e.g. <code>24.1V → 9.40V</code> for <code>210 ms</code>) with dashed brownout limit.</li>
+        <li><strong>Strike Relay Test:</strong> <code>Test Strike (Simulate Inrush)</code> pulses the lock load and logs sag delta.</li>
+        <li><strong>FACP 0V Diagnostics:</strong> <code>Simulate De-Energized</code> verifies fire-alarm release vs. blown PTC fuse.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/04_power.png" alt="Power and Lock Screen">
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>ACS Field Tester (FT-1.0) · App User Guide v1.0</span>
+    <span>Page 3 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 4: SCREENS 5 & 6 -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>3. Wiegand (WG 6P) Analyzer &amp; Open-Drain TX Emulator</h2>
+    <span class="tag">SCREENS 05 – 06</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/05_wiegand.png" alt="Wiegand Analyzer">
+    </div>
+    <div class="guide-body">
+      <div class="step-num">Screen 05 · wiegand.html</div>
+      <h3>Wiegand (WG 6P) Parallel Analyzer</h3>
+      <p>
+        Non-invasive Hi-Z (<code>≥100 kΩ</code>) parallel listener. Automatically captures every badge swipe in real time without manual capture mode.
+      </p>
+      <ul class="feat-list">
+        <li><strong>D0 / D1 Swap Auto-Invert:</strong> Flags swapped green/white wires and recovers true <code>FC / CN</code> immediately.</li>
+        <li><strong>Line Health &amp; Bench Pull-Up:</strong> Select <code>5V / 12V / 24V</code> threshold; toggle <code>Internal 5V Pull-Up</code> for standalone reader testing.</li>
+        <li><strong>Panel Feedback:</strong> Monitor <code>LED / BUZZ</code> states and pulse <code>Test LED</code> / <code>Test BUZZ</code> open-drain outputs.</li>
+        <li><strong>Multi-Format &amp; Timing:</strong> Simultaneous 26/34/37-bit decode plus <code>D0 (50µs) / D1 (52µs)</code> signal timing graph.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Screen 06 · wg-emulate.html</div>
+      <h3>Wiegand TX Emulator (Open-Drain)</h3>
+      <p>
+        Dedicated card &amp; credential emulator screen to verify access control panel inputs independently of physical readers.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Quick Card Presets:</strong> 1-tap load for <code>Replay Last Read</code>, <code>H10301 Test</code>, <code>Corp-1000 (37b)</code>, and <code>48-bit Raw Hex</code>.</li>
+        <li><strong>Format Selection:</strong> Supports <code>26-bit</code>, <code>34-bit</code>, <code>37-bit</code> (FC + CN), and <code>Raw Hex</code> frame injection.</li>
+        <li><strong>Big-Endian / Little-Endian:</strong> Toggle <code>MSB First</code> vs. <code>LSB First</code> byte/bit order with live HEX preview.</li>
+        <li><strong>TX Swap D0↔D1:</strong> Software-invert D0/D1 during transmission to confirm panel wiring before re-terminating.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/06_emulate.png" alt="Wiegand TX Emulator">
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>ACS Field Tester (FT-1.0) · App User Guide v1.0</span>
+    <span>Page 4 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 5: SCREENS 7 & 8 -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>4. OSDP v2.2 (RS-485) &amp; 7-Day .ebbx Black-Box</h2>
+    <span class="tag">SCREENS 07 – 08</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/07_osdp.png" alt="OSDP Analyzer">
+    </div>
+    <div class="guide-body">
+      <div class="step-num">Screen 07 · osdp.html</div>
+      <h3>OSDP v2.2 (RS-485) Analyzer &amp; Emulator</h3>
+      <p>
+        Single-port <code>OSDP 3P (A, B, GND)</code> RS-485 analyzer with hardware-isolated <code>Hi-Z</code> Sniff and software-switched <code>120Ω</code> termination.
+      </p>
+      <ul class="feat-list">
+        <li><strong>3 Operating Modes:</strong> Passive <code>Sniff</code> (Hi-Z TX off), <code>ACU</code> (controller master), and <code>PD</code> (reader emulation).</li>
+        <li><strong>120Ω RS-485 Termination:</strong> Single software-controlled <code>120Ω</code> terminator toggle (OFF in parallel Sniff, ON at bus end).</li>
+        <li><strong>Auto-Scan (9600–230400 bps):</strong> Discovers PDs (Addr 0–126) with OUI, firmware version, and capabilities.</li>
+        <li><strong>SCBK-D &amp; NAK Decoder:</strong> Probes AES-128 Secure Channel, measures <code>Poll→ACK RTT</code>, and translates NAK codes (<code>0x01–0x06</code>) into plain-English fixes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Screen 08 · logs.html</div>
+      <h3>7-Day .ebbx Black-Box &amp; Event Timeline</h3>
+      <p>
+        Pinned top control card and full-width filter bar over a scrollable timeline of encrypted field events.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Pinned Controls:</strong> <code>7-Day .ebbx Black-Box</code> storage meter (<code>AES-256-GCM</code>), <code>Export JSONL</code>, and <code>PDF Report</code> stay fixed while scrolling events.</li>
+        <li><strong>Full-Width Filter Grid:</strong> 5-button bar (<code>All</code>, <code>Sag</code>, <code>Swap</code>, <code>NAK</code>, <code>Card</code>) isolates faults instantly.</li>
+        <li><strong>Offline Forensics:</strong> Logs badge reads, lock sags, D0/D1 swaps, and OSDP NAKs with millisecond timestamps.</li>
+        <li><strong>Phase 2 Pro Tools Link:</strong> Direct access to OTA v2 advanced diagnostic modules.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/08_logs.png" alt="Black-Box Logs">
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>ACS Field Tester (FT-1.0) · App User Guide v1.0</span>
+    <span>Page 5 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 6: SCREENS 9 & 10 -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>5. System Settings, BLE Security &amp; Phase 2 Pro Tools</h2>
+    <span class="tag">SCREENS 09 – 10</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/09_ota.png" alt="System and OTA">
+    </div>
+    <div class="guide-body">
+      <div class="step-num">Screen 09 · ota.html</div>
+      <h3>System, Hardware UX &amp; Security (BLE)</h3>
+      <p>
+        Centralized firmware management, physical hardware controls, and BLE access credential rotation.
+      </p>
+      <ul class="feat-list">
+        <li><strong>Signed OTA + 60s Rollback:</strong> Dual-slot (<code>Slot A / B</code>) ECDSA P-256 update with automatic watchdog recovery if boot fails.</li>
+        <li><strong>Device Hardware Settings:</strong> Mute/enable <code>Internal Buzzer Cues</code>, run <code>3× RGB LEDs Self-Test</code>, and configure <code>PAIR / DIAGNOSE</code> button action.</li>
+        <li><strong>Security &amp; Access (BLE):</strong> Change <code>Device Login</code> and password (min 8 chars) directly over BLE.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Screen 10 · phase2.html</div>
+      <h3>Phase 2 Pro Tools (OTA v2 · 8 Modules)</h3>
+      <p>
+        Eight advanced diagnostic modules unlocked via OTA v2 on the existing FT-1.0 hardware (NFR-08):
+      </p>
+      <ul class="feat-list" style="font-size: 7.5pt; line-height: 1.32;">
+        <li><strong>OSDP Check:</strong> SIA OSDP v2.2 compliance suite — <code>Quick</code> (8 cards / 20 or 12 tests) &amp; <code>Extended</code> (16 cards / 40 or 28 tests) + SHA-256 PDF.</li>
+        <li><strong>Term Log:</strong> Live bus console (<code>Decoded</code> / <code>Raw Hex</code>, <code>Hide POLL</code>, <code>Errors</code>, <code>WG Raw</code>, <code>Pause</code>, <code>Export .LOG</code>).</li>
+        <li><strong>Scope-View:</strong> 100 kS/s Wi-Fi Direct dual-channel oscilloscope (<code>CH1 Logic</code> + <code>CH2 V_rail</code>) with ΔT/ΔV cursors.</li>
+        <li><strong>WG Builder:</strong> Custom 24–64 bit Wiegand bit-mask editor &amp; <code>.wgfmt</code> template export.</li>
+        <li><strong>SCBK Key:</strong> AES-128 key generator and 3-step <code>osdp_KEYSET</code> provisioning.</li>
+        <li><strong>Collision:</strong> RS-485 duplicate address contention timeline &amp; fail-safe bias check.</li>
+        <li><strong>TDR Cable:</strong> Pulse-echo cable fault distance estimator (<code>ft/m</code>, open/short).</li>
+        <li><strong>BLE Clamp:</strong> Wireless current clamp correlation (<code>Peak Inrush A</code> vs <code>V_lock</code> sag).</li>
+      </ul>
+    </div>
+    <div class="shot-wrap">
+      <img src="C:/Users/User/.gemini/antigravity/brain/a6af1e4f-1e2a-49c4-a169-228138490b50/scratch/guide_shots/10_phase2.png" alt="Phase 2 Pro Tools">
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>ACS Field Tester (FT-1.0) · App User Guide v1.0</span>
+    <span>Page 6 of 6</span>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ACS Field Tester — Project Vision Document v3.0 (Prepared for Faseen)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  :root {
+    --bg-dark: #0a1419;
+    --bg-dark-2: #0f1f26;
+    --card-dark: #132831;
+    --border-dark: #21404c;
+    --teal: #0b6e78;
+    --cyan: #15a3b0;
+    --cyan-soft: #e6f6f8;
+    --green: #16a34a;
+    --green-soft: #eafaf0;
+    --amber: #d97706;
+    --amber-soft: #fef6e7;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #dbe4ea;
+    --surface: #f4f8fa;
+    --white: #ffffff;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    font-size: 9.2pt;
+    line-height: 1.42;
+  }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Cover Page */
+  .cover {
+    background: radial-gradient(circle at 85% 15%, #123642 0%, #0a1419 52%, #070f13 100%);
+    color: var(--white);
+    padding: 18mm 18mm 14mm;
+    justify-content: space-between;
+  }
+  .cover-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #15a3b0 0%, #22c55e 100%);
+  }
+  .cover-badge {
+    display: inline-block;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5eead4;
+    background: rgba(21, 163, 176, 0.16);
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    border-radius: 4px;
+    padding: 4px 10px;
+    margin-bottom: 14px;
+  }
+  .cover-eyebrow {
+    font-size: 9.5pt;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin: 0 0 6px;
+  }
+  .cover-title {
+    font-size: 38pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 12px;
+    color: #ffffff;
+  }
+  .cover-sub {
+    font-size: 12pt;
+    line-height: 1.48;
+    color: #cbd5e1;
+    max-width: 162mm;
+    margin: 0 0 16px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .cover-chip {
+    font-size: 7.6pt;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 4px;
+    padding: 4px 9px;
+  }
+  .cover-chip.hl {
+    background: #15a3b0;
+    border-color: #15a3b0;
+    color: #061317;
+    font-weight: 700;
+  }
+  .cover-hero-box {
+    border: 1px solid var(--border-dark);
+    border-radius: 10px;
+    background: rgba(15, 31, 38, 0.9);
+    padding: 10px;
+    margin: 6px 0 12px;
+  }
+  .cover-hero-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 0.62fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .cover-photo {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .cover-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cover-stat {
+    background: #0a181e;
+    border: 1px solid #1e3d49;
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .cover-stat .lbl {
+    font-size: 6.7pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5eead4;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .cover-stat .val {
+    font-size: 16pt;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .cover-stat .sub {
+    font-size: 7.4pt;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    border-top: 1px solid #1f3944;
+    padding-top: 12px;
+  }
+  .cover-meta .k {
+    font-size: 6.8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .cover-meta .v {
+    font-size: 8.8pt;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .cover-foot {
+    font-size: 7pt;
+    color: #64748b;
+    margin-top: 8px;
+  }
+
+  /* Interior Page Layout */
+  .inner {
+    padding: 13mm 15mm 14mm;
+    gap: 10px;
+  }
+  .running-head {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--cyan));
+  }
+  .running-foot {
+    position: absolute;
+    bottom: 6mm;
+    left: 15mm;
+    right: 15mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7pt;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 4px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 4px;
+    margin-bottom: 7px;
+  }
+  .sec-num {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 11pt;
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .sec-title {
+    font-size: 13.5pt;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .sec-block {
+    margin-bottom: 11px;
+  }
+  p {
+    margin: 0 0 6px;
+    color: var(--ink-2);
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.2pt;
+    border-bottom: 1px dotted #cbd5e1;
+    padding: 2px 0;
+  }
+  .toc-item .tn { font-weight: 700; color: var(--teal); margin-right: 6px; font-family: Consolas, monospace; }
+  .toc-item .tt { color: var(--ink); font-weight: 600; flex: 1; }
+  .toc-item .tp { color: var(--muted); font-size: 7.4pt; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 8px 0 10px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .kpi .kl { font-size: 6.7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .kpi .kv { font-size: 16pt; font-weight: 800; color: var(--ink); margin: 2px 0; line-height: 1.1; }
+  .kpi .ks { font-size: 7.2pt; color: var(--ink-2); line-height: 1.3; }
+
+  .callout {
+    background: var(--cyan-soft);
+    border: 1px solid #b6e3e8;
+    border-left: 4px solid var(--teal);
+    border-radius: 5px;
+    padding: 8px 11px;
+    margin: 8px 0;
+    font-size: 8.4pt;
+    color: var(--ink-2);
+  }
+  .callout strong { color: var(--ink); }
+  .callout .cl-title {
+    font-size: 7.2pt;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 3px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .card.soft { background: var(--surface); }
+  .card .ctag {
+    font-size: 6.6pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 3px;
+    font-family: Consolas, monospace;
+  }
+  .card h4 {
+    margin: 0 0 4px;
+    font-size: 9.2pt;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .card p { font-size: 8pt; margin: 0; line-height: 1.38; }
+
+  .card.pass { border-top: 3px solid var(--green); }
+  .card.warn { border-top: 3px solid var(--amber); }
+  .card.fail { border-top: 3px solid var(--red); }
+  .card.info { border-top: 3px solid var(--cyan); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.9pt;
+    margin: 6px 0;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 5px 7px;
+    vertical-align: top;
+    text-align: left;
+  }
+  th {
+    background: #0f2530;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  tr:nth-child(even) td { background: #f8fbfc; }
+  td.hl { background: var(--cyan-soft) !important; font-weight: 600; color: var(--ink); }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 7.6pt;
+    background: #eef3f6;
+    border: 1px solid #d7e1e7;
+    border-radius: 3px;
+    padding: 0 3px;
+    color: #0f2530;
+  }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.5pt; }
+
+  .pill {
+    display: inline-block;
+    font-size: 6.6pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .pill-black { background: #1e293b; color: #f8fafc; border: 1px solid #0f172a; }
+  .pill-orange { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .pill-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .pill-cyan { background: #cffafe; color: #155e75; border: 1px solid #67e8f9; }
+  .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  .fig-box {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #f8fbfd;
+    padding: 9px 11px;
+    margin: 7px 0;
+  }
+  .fig-title {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .hw-showcase {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .hw-photo {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+  }
+  .led-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .led-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 7.7pt;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%; margin-top: 2px; flex-shrink: 0;
+  }
+  .dot-g { background: #22c55e; }
+  .dot-b { background: #0ea5e9; }
+  .dot-a { background: #f59e0b; }
+
+  ul.clean {
+    margin: 3px 0 0;
+    padding-left: 15px;
+    font-size: 7.9pt;
+    color: var(--ink-2);
+  }
+  ul.clean li { margin-bottom: 3px; }
+  .chk-list {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    font-size: 7.7pt;
+  }
+  .chk-list li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 5px 7px;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<section class="page cover">
+  <div class="cover-accent"></div>
+  <div>
+    <div class="cover-badge">OEM &amp; R&amp;D Partner Brief · Confidential · v3.0 Hardware Update</div>
+    <p class="cover-eyebrow">Project Vision Document · Model ACS FT-1.0</p>
+    <h1 class="cover-title">ACS Field Tester</h1>
+    <p class="cover-sub">
+      A “Fluke for Access Control” — rugged, pocket-sized <strong>Wiegand &amp; OSDP v2.2 Field Analyzer</strong>
+      with 13-pin / 4-block pluggable terminal architecture, paired with a Multi-Device Fleet App and encrypted 7-day “Black Box”
+      logging. Engineered for scalable OEM manufacturing and US two-tier commercial distribution.
+    </p>
+    <div class="chip-row">
+      <span class="cover-chip">Screenless &amp; No LiPo</span>
+      <span class="cover-chip">5–48V DC (PWR) + USB-C</span>
+      <span class="cover-chip">13-Pin / 4-Block (5.0 mm)</span>
+      <span class="cover-chip">0–30V AC/DC Lock Sense</span>
+      <span class="cover-chip">Magnetic Base</span>
+      <span class="cover-chip">BLE + iOS / Android Fleet App</span>
+      <span class="cover-chip">FCC Part 15 Only</span>
+      <span class="cover-chip hl">$189 Street / $249 MSRP</span>
+    </div>
+
+    <div class="cover-hero-box">
+      <div class="cover-hero-grid">
+        <img class="cover-photo" src="ACS_Tester_v3.jpeg" alt="ACS Field Tester Model ACS FT-1.0 industrial design render">
+        <div class="cover-stats">
+          <div class="cover-stat">
+            <div class="lbl">Target US MSRP</div>
+            <div class="val">$249</div>
+            <div class="sub">$189 Street Target · replaces $450+ of fragmented tools</div>
+          </div>
+          <div class="cover-stat">
+            <div class="lbl">Enclosure I/O</div>
+            <div class="val">13 Pins</div>
+            <div class="sub">Top: WG (6P)<br>Bottom: PWR (2P) + LOCK (2P) + OSDP (3P) + USB-C<br>Clean molded side walls</div>
+          </div>
+          <div class="cover-stat">
+            <div class="lbl">Core Diagnostics</div>
+            <div class="val">15 sec</div>
+            <div class="sub">Auto-Diagnose Wizard · .ebbx 7D Log · PDF Install Report</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="cover-meta">
+      <div>
+        <div class="k">Prepared For</div>
+        <div class="v">Faseen (OEM / R&amp;D Partner)</div>
+      </div>
+      <div>
+        <div class="k">Document Reference</div>
+        <div class="v">ACS-FT-VIS-3.0</div>
+      </div>
+      <div>
+        <div class="k">Target Pilot Launch</div>
+        <div class="v">2.5–3.5 Months</div>
+      </div>
+      <div>
+        <div class="k">Date / Status</div>
+        <div class="v">December 2026 · Rev v3.0</div>
+      </div>
+    </div>
+    <div class="cover-foot">
+      Confidential — For partner evaluation and alignment discussions only. Prospective US Channel: ENFORCER (SECO-LARM) &amp; Two-Tier Distribution.
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2: TOC + EXECUTIVE SUMMARY -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">00</span>
+      <h2 class="sec-title">Document Contents &amp; Executive Overview</h2>
+    </div>
+    <div class="toc-grid">
+      <div class="toc-item"><span class="tn">01</span><span class="tt">Executive Summary &amp; Strategic Context</span><span class="tp">p. 2</span></div>
+      <div class="toc-item"><span class="tn">06</span><span class="tt">Diagnostic Domains &amp; Field Scenarios</span><span class="tp">p. 7</span></div>
+      <div class="toc-item"><span class="tn">02</span><span class="tt">Market Opportunity &amp; US Field Problem</span><span class="tp">p. 3</span></div>
+      <div class="toc-item"><span class="tn">07</span><span class="tt">Two-Phase Roadmap (MVP → OTA v2)</span><span class="tp">p. 8</span></div>
+      <div class="toc-item"><span class="tn">03</span><span class="tt">Product Vision, Philosophy &amp; Personas</span><span class="tp">p. 4</span></div>
+      <div class="toc-item"><span class="tn">08</span><span class="tt">Competitive Landscape &amp; Pricing</span><span class="tp">p. 8</span></div>
+      <div class="toc-item"><span class="tn">04</span><span class="tt">Hardware I/O, 13-Pin Port Spec &amp; TBDs</span><span class="tp">p. 5–6</span></div>
+      <div class="toc-item"><span class="tn">09</span><span class="tt">Go-To-Market &amp; Next Steps</span><span class="tp">p. 9</span></div>
+      <div class="toc-item"><span class="tn">05</span><span class="tt">Key Differentiators &amp; Compliance</span><span class="tp">p. 6</span></div>
+      <div class="toc-item"><span class="tn">v3.0</span><span class="tt">New: FT-1.0 Render &amp; 13-Pin / 4-Block I/O</span><span class="tp">Updated</span></div>
+    </div>
+  </div>
+
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Executive Summary &amp; Strategic Context</h2>
+    </div>
+    <p>
+      Commercial physical access control is undergoing a structural transition from legacy Wiegand wiring to bidirectional,
+      encrypted <strong>OSDP v2.2 over RS-485</strong>. While OSDP improves security and interoperability, it introduces
+      protocol-level failure modes — baud rate mismatches, incorrect peripheral device (PD) addresses, missing 120Ω termination,
+      and Secure Channel Base Key (SCBK) lockouts — that overwhelm field technicians equipped only with multimeters or basic LED indicators.
+    </p>
+    <p>
+      The <strong>ACS Field Tester (Model ACS FT-1.0)</strong> is a turnkey, rugged, pocket-sized <strong>hybrid diagnostic instrument</strong>
+      — a true “Fluke for Access Control.” Its 13-pin / 4-block pluggable terminal layout pairs a parallel Wiegand tap/emulator (<code>WG</code>),
+      single-port OSDP v2.2 analyzer &amp; emulator (<code>OSDP</code> 3P), wide-range <code>PWR</code> input, isolated differential
+      <code>LOCK</code> sense (<code>0–30V AC/DC</code>) with any iOS or Android smartphone over BLE to replace $450+ of fragmented, laptop-tethered tools.
+    </p>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kl">Target US MSRP</div>
+        <div class="kv">$249</div>
+        <div class="ks">Target Street $189 — below the $200 corporate-card threshold</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">Target Landed Cost</div>
+        <div class="kv">~$45</div>
+        <div class="ks">Pilot 500–1k run; compresses toward ~$35 at 2,000+ units/yr</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">Time to Pilot Run</div>
+        <div class="kv">2.5–3.5 mo</div>
+        <div class="ks">FCC Part 15 only (~$5k–$7k); zero UL 294 compliance drag</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">Truck Roll ROI</div>
+        <div class="kv">1 Job</div>
+        <div class="ks">Saves $150–$250+ per avoided US commercial service dispatch</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="cl-title">Partnership Framing &amp; Brand Flexibility</div>
+      This Project Vision (Rev v3.0) is prepared for <strong>Faseen</strong> as a prospective OEM, manufacturing, or R&amp;D partner.
+      The product is presented under the neutral working title <strong>ACS Field Tester</strong> so that brand ownership, trademarking,
+      and commercialization structure remain flexible pending partner alignment. Established US security brands and distributors —
+      including <strong>ENFORCER (SECO-LARM)</strong> as a prospective partner or US distributor alongside ADI, Wesco, JMAC, and Alarmax —
+      represent the primary commercialization path into North America.
+    </div>
+
+    <div class="grid-2" style="margin-top: 9px;">
+      <div class="card info">
+        <div class="ctag">Thesis 01 · Market Gap</div>
+        <h4>No Affordable Dual-Side Mobile Instrument</h4>
+        <p>Existing tools (Cypress OTT-2100, WDG-6112) are single-purpose or require tethering a Windows laptop at the door. None offer parallel Wiegand + OSDP v2.2 Hi-Z sniffing &amp; ACU/PD emulation with mobile auto-diagnosis.</p>
+      </div>
+      <div class="card pass">
+        <div class="ctag">Thesis 02 · Manufacturability</div>
+        <h4>Screenless &amp; Battery-Free BOM</h4>
+        <p>Eliminating the LCD screen and LiPo battery cuts BOM roughly in half, simplifies injection molding, maximizes ruggedness, and removes hazardous-material lithium shipping restrictions globally.</p>
+      </div>
+      <div class="card warn">
+        <div class="ctag">Thesis 03 · Software-Forward</div>
+        <h4>Hardware-Once, OTA Expansion</h4>
+        <p>Phase 1 launches a complete commercial MVP. Phase 2 unlocks 100 kS/s Wi-Fi Live Oscilloscope, custom SCBK provisioning, and cable diagnostics via OTA on the exact same PCB and enclosure.</p>
+      </div>
+      <div class="card info">
+        <div class="ctag">Thesis 04 · Audit-Ready</div>
+        <h4>Stops False “No Fault Found” RMAs</h4>
+        <p>One-tap PDF install reports with site photos and encrypted 7-day <code>.ebbx</code> black-box captures give installers indisputable proof at the door and dramatically reduce unwarranted reader returns.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 9px; background: #fef6e7; border-color: #f3d092; border-left-color: #d97706;">
+      <div class="cl-title" style="color: #b45309;">What Changed in v3.0 (vs. v2)</div>
+      <strong>13-Pin / 4-Block Hybrid Architecture Finalized:</strong> Replaced the earlier 16-pin concept with the streamlined
+      <strong>13-pin / 4-block</strong> enclosure (<code>ACS_Tester_v3.jpeg</code>):
+      Top <code>WG</code> (6P parallel tap/emulate), Bottom <code>PWR</code> (2P) + <code>LOCK</code> (2P differential <code>0–30V AC/DC</code>) + <code>OSDP</code> (3P: <code>A, B, GND</code>) + recessed <code>USB-C</code> (moved from side edge to bottom edge),
+      clean molded side walls, and updated front panel LEDs (<code>PWR/BLE</code>, <code>WG/OSDP</code>, <code>LOG/ERR</code>).
+      Note: <code>REX / DPS</code> dry contacts &amp; Current Clamp remain outside the FT-1.0 housing and are tracked as TBDs on p. 6.
+    </div>
+  </div>
+
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 2 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 3: MARKET OPPORTUNITY -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Market Opportunity &amp; The US Field Problem</h2>
+    </div>
+    <p>
+      In commercial access control deployments across offices, healthcare, education, and industrial facilities,
+      installation and commissioning errors — not defective electronics — account for a disproportionate share of service
+      callbacks and warranty returns. As installers migrate from simple one-way Wiegand pulses to encrypted two-way OSDP v2.2
+      buses, blind troubleshooting breaks down completely.
+    </p>
+
+    <div class="fig-box">
+      <div class="fig-title">Figure 1 · Anatomy of an Avoidable Service Truck Roll &amp; False RMA</div>
+      <div class="grid-4">
+        <div class="card soft">
+          <div class="ctag">01 · Symptom</div>
+          <h4>Intermittent Door Failure</h4>
+          <p>Card drops, reader reboots, LED/buzzer mismatch, or cryptic OSDP NAK errors.</p>
+        </div>
+        <div class="card soft">
+          <div class="ctag">02 · No Visibility</div>
+          <h4>Blind Guessing on Site</h4>
+          <p>Technician lacks in-line protocol decode, Wiegand feedback trace &amp; PSU sag capture.</p>
+        </div>
+        <div class="card warn">
+          <div class="ctag">03 · Escalation</div>
+          <h4>Repeat US Truck Rolls</h4>
+          <p>$150–$250+ per dispatch, plus hours spent waiting on vendor tech support.</p>
+        </div>
+        <div class="card fail">
+          <div class="ctag">04 · Channel Damage</div>
+          <h4>False Reader RMAs</h4>
+          <p>Healthy readers pulled &amp; returned with “No Fault Found” warranty claims.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 10px 0 6px;">Four Core Failure Modes at the Door</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="ctag">Failure 01 · Physical Layer</div>
+        <h4>Swapped Pairs &amp; Missing 120Ω</h4>
+        <p>Swapped Wiegand <code>D0/D1</code> or RS-485 <code>A/B</code> conductors and missing or doubled 120Ω termination resistors cause intermittent card drops and bus reflections that look identical to dead hardware.</p>
+      </div>
+      <div class="card">
+        <div class="ctag">Failure 02 · OSDP Protocol</div>
+        <h4>Baud, Address &amp; SCBK Mismatches</h4>
+        <p>Mismatched OSDP baud rates (9600–230400 bps), PD addresses (0–126), or Secure Channel Base Keys (SCBK) silently lock out readers while returning cryptic NAK frames installers cannot read.</p>
+      </div>
+      <div class="card">
+        <div class="ctag">Failure 03 · Power &amp; Brown-Outs</div>
+        <h4>Inrush &amp; Cable Loop PSU Sag</h4>
+        <p>High-inrush strikes and maglocks or thin/long cable runs pull down shared or undersized DC rails during unlock, causing brief brown-outs (e.g., 9.4V dips) that reboot readers mid-transaction.</p>
+      </div>
+      <div class="card">
+        <div class="ctag">Failure 04 · Channel Cost</div>
+        <h4>Blind Guessing &amp; False RMAs</h4>
+        <p>Without timestamped proof of wiring, protocol, and rail health at the door, installers swap healthy readers as a precaution — triggering $150–$250+ US truck rolls and costly “No Fault Found” RMA processing.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 12px 0 5px;">Why Now? Three Macro Tailwinds</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Industry Shift</th>
+          <th style="width: 38%;">Operational Reality for Installers</th>
+          <th style="width: 38%;">Opportunity for ACS Field Tester (FT-1.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Wiegand → OSDP v2.2 Migration</strong></td>
+          <td>Security consultants and enterprise specs increasingly mandate encrypted OSDP RS-485 readers, raising commissioning complexity on every retrofit.</td>
+          <td>Parallel Hi-Z analyzer taps RS-485 bus (or emulates ACU/PD), auto-scans baud/address, probes default SC, and translates NAK codes into plain-English actions in under 15 seconds.</td>
+        </tr>
+        <tr>
+          <td><strong>Skilled Technician Shortage</strong></td>
+          <td>Junior field techs are dispatched with fewer senior mentors and cannot carry bulky laptops and oscilloscopes up ladders or into tight closets.</td>
+          <td>Hands-free RGB LEDs + loud buzzer at the door plus a guided mobile Auto-Diagnose Wizard flatten the learning curve immediately.</td>
+        </tr>
+        <tr>
+          <td><strong>Zero-Trust &amp; Warranty Accountability</strong></td>
+          <td>Distributors and hardware vendors face rising pressure to separate real defects from wiring/PSU faults before approving warranty replacements.</td>
+          <td>Encrypted 7-day <code>.ebbx</code> logs and one-tap PDF install reports create an indisputable commissioning record tied to site photos and timestamps.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="margin-top: 10px;">
+      <div class="cl-title">Economic Payback for the End Customer</div>
+      A single commercial service truck roll in the United States typically costs <strong>$150 to $250+</strong> in labor, vehicle dispatch, and scheduling overhead. Priced at a target <strong>$189 Street ($249 MSRP)</strong> — below the common $200 corporate credit-card approval threshold — the ACS Field Tester pays for itself on its very first intermittent-fault service call.
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 3 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 4: VISION & PERSONAS -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Product Vision, Philosophy &amp; Target Personas</h2>
+    </div>
+    <div class="callout">
+      <div class="cl-title">Vision Statement</div>
+      “For commercial access control installers, integrators, and support teams transitioning from Wiegand to OSDP v2.2,
+      the ACS Field Tester is a rugged, pocket-sized diagnostic analyzer that delivers oscilloscope-grade certainty at the door
+      in 15 seconds — using the smartphone already in every technician’s pocket.”
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 11px 0 6px;">Core Product Principles</h3>
+    <div class="grid-3">
+      <div class="card info">
+        <div class="ctag">Principle 01</div>
+        <h4>Zero Friction at the Door</h4>
+        <p>Snap pluggable 5.0 mm terminals inline, listen for the buzzer chirp, glance at the 3 RGB LEDs (<code>PWR/BLE</code>, <code>WG/OSDP</code>, <code>LOG/ERR</code>), and run the 15s Wizard. No laptop or USB drivers.</p>
+      </div>
+      <div class="card pass">
+        <div class="ctag">Principle 02</div>
+        <h4>Built for Real-World Abuse</h4>
+        <p>No fragile LCD screen to crack, no LiPo battery to swell in a hot van, chamfered rubberized bumpers, lanyard ring, integrated <strong>magnetic base</strong> for quick snap-on temporary mounting to steel cabinets/racks, and surge/reverse-polarity protection.</p>
+      </div>
+      <div class="card warn">
+        <div class="ctag">Principle 03</div>
+        <h4>Offline-First &amp; Audit-Ready</h4>
+        <p>Zero cloud backend required — ideal for air-gapped or high-security sites. All telemetry stays locally on the dongle and app with AES-256-GCM encrypted export when needed.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 13px 0 6px;">Target User Personas &amp; Jobs-To-Be-Done</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 21%;">Persona</th>
+          <th style="width: 27%;">Primary Field Environment</th>
+          <th style="width: 27%;">Core Job-To-Be-Done</th>
+          <th style="width: 25%;">Primary Feature Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Field Installer / Low-Voltage Tech</strong></td>
+          <td>On ladders, inside ceiling tiles, at door frames and access closets; working one-handed.</td>
+          <td>Confirm a newly wired door works before leaving the site — without calling back-office support.</td>
+          <td>Hands-free LED/buzzer pass-fail, <code>D0/D1</code> swap detect, <code>LED/BUZZ</code> trace, 15s Wizard.</td>
+        </tr>
+        <tr>
+          <td><strong>Commissioning Engineer / Integrator</strong></td>
+          <td>Multi-door commercial projects transitioning panels and readers to OSDP v2.2.</td>
+          <td>Isolate whether the panel or reader is at fault and hand over documented proof to the facility owner.</td>
+          <td>OSDP 3P Sniff/ACU/PD, 7-day <code>.ebbx</code> logger, PSU-sag alerts, PDF Install Report.</td>
+        </tr>
+        <tr>
+          <td><strong>Manufacturer Tech Support &amp; RMA Team</strong></td>
+          <td>Remote phone/email desk supporting installers across regional and national time zones.</td>
+          <td>Diagnose customer issues rapidly and filter out false “No Fault Found” reader returns.</td>
+          <td>AI-Ready JSONL &amp; <code>.ebbx</code> trace files, decoded NAK history, rail voltage logs.</td>
+        </tr>
+        <tr>
+          <td><strong>Fleet / Service Manager</strong></td>
+          <td>Managing 5–50+ field vans using shared diagnostic kits across multiple job sites.</td>
+          <td>Equip crews with affordable, durable tools without managing laptop licenses or battery recalls.</td>
+          <td>Multi-device Fleet App with Keychain + HMAC pairing, sub-$200 street price.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size: 10pt; margin: 13px 0 6px;">Why Parallel Hi-Z Tap + Active Emulation Changes Field Diagnostics</h3>
+    <div class="grid-2">
+      <div class="card soft">
+        <div class="ctag">Legacy Read-Only Sniffer</div>
+        <h4>Sees Traffic, Cannot Emulate Controller or Reader</h4>
+        <p>A passive-only tap only listens to the bus. When communication fails or a reader ignores commands, the tech still has to rewire by hand or bring a spare panel/reader to isolate the fault.</p>
+      </div>
+      <div class="card pass">
+        <div class="ctag">FT-1.0 Hybrid Architecture (WG 6P + OSDP 3P + LOCK 2P)</div>
+        <h4>Diagnoses Live Doors Without Bypass Relays</h4>
+        <p>Tap <code>WG</code> or <code>OSDP</code> (<code>A, B, GND</code>) at <code>≥100 kΩ</code> Hi-Z without breaking the door loop, switch to active <code>ACU / CP</code> or <code>PD</code> emulation (or <code>TX Swap D0↔D1</code>), and monitor <code>V_lock</code> independently via <code>LOCK</code>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 4 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 5: HARDWARE ENCLOSURE & 13-PIN PORT SPEC -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Hardware Architecture &amp; 13-Pin / 4-Block Port Specification</h2>
+    </div>
+    <p>
+      The FT-1.0 industrial design organizes <strong>13 field terminal pins across 4 color-coded pluggable terminal blocks (5.0 mm pitch)</strong>:
+      top edge for <code>WG</code> (6P); bottom edge for <code>PWR</code> (2P), <code>LOCK</code> (2P), <code>OSDP</code> (3P), and recessed <code>USB-C</code>;
+      and clean molded side walls with no side-edge ports.
+    </p>
+
+    <div class="fig-box">
+      <div class="fig-title">Figure 2 · Model ACS FT-1.0 Industrial Enclosure &amp; Front Panel Layout</div>
+      <div class="hw-showcase">
+        <img class="hw-photo" src="ACS_Tester_v3.jpeg" alt="ACS Field Tester FT-1.0 enclosure showing 13-pin 4-block hybrid layout and bottom-edge USB-C">
+        <div>
+          <div style="font-size: 7.4pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-bottom: 5px;">
+            Front Panel Indicators &amp; Controls
+          </div>
+          <div class="led-list">
+            <div class="led-item"><span class="dot dot-g"></span><div><strong><code>PWR / BLE</code> (Green LED + BT icon):</strong> Power rail OK (5–48VDC or USB-C) and Bluetooth Low Energy link status.</div></div>
+            <div class="led-item"><span class="dot dot-b"></span><div><strong><code>WG / OSDP</code> (Blue/Cyan LED + Bus icon):</strong> Active Wiegand or OSDP v2.2 traffic, polarity, and protocol state.</div></div>
+            <div class="led-item"><span class="dot dot-a"></span><div><strong><code>LOG / ERR</code> (Amber/White LED + Lock icon):</strong> 7-day <code>.ebbx</code> black-box recording, fault alert, and Secure Channel lock state.</div></div>
+            <div class="led-item"><div><strong><code>PAIR / DIAGNOSE</code> Button + Buzzer Grille:</strong> Single tactile button triggers pairing or 15s auto-diagnose; onboard buzzer gives hands-free pass/fail/sag tones.</div></div>
+          </div>
+          <div style="font-size: 7.3pt; color: var(--muted); margin-top: 6px;">
+            <strong>Enclosure:</strong> Matte-black rugged housing, chamfered corner bumpers, <strong>integrated magnetic base</strong> (hands-free temporary snap-on mounting to steel cabinets or racks), 4 hex/Torx screws, metal lanyard/keyring loop.
+            Silkscreen: <code>MODEL ACS FT-1.0 | DESIGNED FOR FASEEN</code> · <code>7D .EBBX</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 9.8pt; margin: 9px 0 4px;">Complete Port &amp; Pinout Matrix (13 Field Terminal Pins / 4 Blocks + Bottom USB-C)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Enclosure Edge</th>
+          <th style="width: 11%;">Port Label</th>
+          <th style="width: 19%;">Connector / Color</th>
+          <th style="width: 23%;">Pinout (Left → Right)</th>
+          <th style="width: 30%;">Electrical Role &amp; Diagnostic Function</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Top Edge</strong><br><span style="color:var(--muted);font-size:7pt;">Wiegand Bus</span></td>
+          <td class="mono"><strong>WG</strong></td>
+          <td><span class="pill pill-green">Green</span> 6-pin<br>Pluggable TB, 5.0 mm</td>
+          <td class="mono">D0, D1, LED, BUZZ,<br>GND, VDC</td>
+          <td>Parallel Wiegand tap (<code>≥100 kΩ</code> Hi-Z) + Open-Drain TX emulation (<code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>) + <code>LED/BUZZ</code> read/control + <code>V_reader</code> monitor.</td>
+        </tr>
+        <tr>
+          <td><strong>Bottom-Left</strong><br><span style="color:var(--muted);font-size:7pt;">Tester Power</span></td>
+          <td class="mono"><strong>PWR</strong></td>
+          <td><span class="pill pill-orange">Orange</span> 2-pin<br>Pluggable TB, 5.0 mm</td>
+          <td class="mono">PWR+, PWR-</td>
+          <td><code>5–48V DC</code> tester power input with surge &amp; reverse-polarity protection.</td>
+        </tr>
+        <tr>
+          <td><strong>Bottom-Center-L</strong><br><span style="color:var(--muted);font-size:7pt;">Lock Sense</span></td>
+          <td class="mono"><strong>LOCK</strong></td>
+          <td><span class="pill pill-yellow">Yellow</span> 2-pin<br>Pluggable TB, 5.0 mm</td>
+          <td class="mono">LOCK+, LOCK-</td>
+          <td>Isolated differential <code>0–30V AC/DC</code> Lock Sense (<code>V_lock</code>, supports <code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags &amp; <code>ACM8 PTC / FACP</code> drops; unplugs without dropping tester power.</td>
+        </tr>
+        <tr>
+          <td><strong>Bottom-Center-R</strong><br><span style="color:var(--muted);font-size:7pt;">RS-485 OSDP</span></td>
+          <td class="mono"><strong>OSDP</strong></td>
+          <td><span class="pill pill-black">Black</span> 3-pin<br>Pluggable TB, 5.0 mm</td>
+          <td class="mono">A, B, GND</td>
+          <td>Galvanically isolated single-port RS-485 (<code>Sniff (Hi-Z)</code>, <code>ACU / CP</code> emulation, or <code>PD</code> emulation) with software-switched <code>120 Ω</code> termination.</td>
+        </tr>
+        <tr>
+          <td><strong>Bottom-Right</strong><br><span style="color:var(--muted);font-size:7pt;">Power / Data</span></td>
+          <td class="mono"><strong>USB-C</strong></td>
+          <td>Recessed Metal<br>USB Type-C</td>
+          <td class="mono">USB-C (5V PWR / Data)</td>
+          <td>Moved from side edge to bottom edge (clean molded side walls). Power bank 5V supply, firmware update &amp; fast log export.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-3" style="margin-top: 8px;">
+      <div class="card soft">
+        <div class="ctag">Mode 01 · Wiegand “Vampire” Tap</div>
+        <h4>Hi-Z Parallel Sniffing</h4>
+        <p>Monitors <code>WG</code> (<code>D0/D1/LED/BUZZ</code> &amp; <code>V_reader</code>) at <code>≥100 kΩ</code> impedance without loading the bus; door stays live if tester loses power. Powered via <code>PWR</code> (5–48VDC) or <code>USB-C</code>.</p>
+      </div>
+      <div class="card soft">
+        <div class="ctag">Mode 02 · Wiegand TX &amp; Polarity</div>
+        <h4>Open-Drain TX + Swap Decode</h4>
+        <p>Emulates reader/panel via open-drain MOSFETs on <code>WG</code> with <code>TX Swap D0↔D1</code> and <code>Auto-Invert</code> swap decode, while tracking <code>LED/BUZZ</code> feedback and <code>V_lock</code>.</p>
+      </div>
+      <div class="card soft">
+        <div class="ctag">Mode 03 · OSDP v2.2 Single-Port Analyzer</div>
+        <h4>Sniff (Hi-Z), ACU/CP &amp; PD Modes</h4>
+        <p>Plaintext &amp; known-SCBK sessions decode/inject directly. Unknown custom <code>SCBK</code> sessions fall back to passive <code>Sniff (Hi-Z)</code> electrical &amp; timing diagnostics (no bypass relays needed).</p>
+      </div>
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 5 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 6: TBDs + DIFFERENTIATORS -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">04B</span>
+      <h2 class="sec-title">Open Engineering TBDs to Freeze with Faseen (Pre-PCB)</h2>
+    </div>
+    <p>Before schematic freeze and DFM quoting, align on the following hardware parameters:</p>
+    <ul class="chk-list">
+      <li><strong>[ ] TB Pitch Standard:</strong> Confirm exact <code>5.0 mm</code> vs <code>5.08 mm</code> (0.2" US/TW Phoenix/Degson standard) and mating plug part numbers.</li>
+      <li><strong>[ ] Power Input Scope:</strong> Confirm <code>PWR</code> stays <code>5–48V DC</code> only (since <code>LOCK</code> already handles <code>0–30V AC/DC</code> incl. <code>24VAC 60Hz</code> RMS) vs adding a rectifier on <code>PWR</code>.</li>
+      <li><strong>[x] No Bypass Relays Required:</strong> Both <code>WG</code> (6P) and <code>OSDP</code> (3P) use parallel <code>Sniff (Hi-Z)</code> taps, so live doors stay operational if tester power drops — no NC bypass relays needed on PCB.</li>
+      <li><strong>[ ] OSDP Termination:</strong> Single software-switched <code>120 Ω</code> terminator on <code>OSDP</code> 3P (<code>A/B</code>, default OFF in <code>Sniff (Hi-Z)</code>).</li>
+      <li><strong>[ ] Isolation &amp; Clamping:</strong> Specify RS-485 &amp; <code>LOCK</code> differential isolation rating (e.g., 1–2.5 kVrms), ESD/TVS levels, and unpowered Hi-Z protection on <code>D0/D1</code>.</li>
+      <li><strong>[ ] Scope Alignment (Lock/REX/DPS):</strong> Confirm <code>LOCK</code> (2P Yellow <code>0–30V AC/DC</code>) is included in the 13-pin / 4-block FT-1.0 housing, while <code>REX / DPS</code> dry contacts &amp; <code>Current Clamp</code> remain external BLE/expansion add-ons.</li>
+      <li><strong>[ ] Phase 2 Wi-Fi SoC:</strong> If Phase 2 <code>100 kS/s</code> Wi-Fi Scope-View stays on the same PCB, lock a dual BLE + Wi-Fi SoC (e.g., ESP32-S3 class) in the initial BOM.</li>
+      <li><strong>[ ] Cable Continuity Matrix:</strong> Confirm which pins participate in continuity/short/loop-Ω checks during unpowered or USB-C powered tests.</li>
+      <li><strong>[ ] Magnetic Base Spec:</strong> Confirm recessed neodymium magnet strength, rubberized anti-slip pad, and shielding distance from RS-485/BLE antenna inside steel racks.</li>
+    </ul>
+  </div>
+
+  <div class="sec-block" style="margin-top: 16px;">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Key Differentiators &amp; Compliance Advantage</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Design Choice</th>
+          <th style="width: 39%;">Legacy Handheld / USB Tool Approach</th>
+          <th style="width: 39%;">ACS Field Tester (FT-1.0) Advantage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>13-Pin / 4-Block Architecture</strong></td>
+          <td>Single-purpose read-only taps require rewiring; shared ground probes risk tripping AC lock transformers.</td>
+          <td class="hl"><code>WG</code> parallel tap + single-port <code>OSDP</code> 3P (Sniff/ACU/PD) + isolated <code>LOCK</code> (0–30V AC/DC) &amp; <code>PWR</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Screenless / Battery-Free</strong></td>
+          <td>Costly TFT LCDs crack easily; LiPo cells degrade in service vans and trigger DG/hazmat shipping fees.</td>
+          <td class="hl">~50% lower BOM potential, longer service life, simpler molding, non-hazmat global freight.</td>
+        </tr>
+        <tr>
+          <td><strong>Regulatory Scope</strong></td>
+          <td>Life-safety access control components require costly, slow UL 294 listings and factory surveillance audits.</td>
+          <td class="hl">Non-life-safety test instrument: <strong>FCC Part 15 only</strong> (~$5k–$7k est.), zero UL 294 drag, faster launch.</td>
+        </tr>
+        <tr>
+          <td><strong>Offline-First Security</strong></td>
+          <td>Cloud-dependent apps fail in basements and raise IT/infosec rejection at enterprise/government sites.</td>
+          <td class="hl">Zero cloud required. Local AES-256-GCM <code>.ebbx</code> + HMAC-SHA256 pairing pass strict enterprise policies.</td>
+        </tr>
+        <tr>
+          <td><strong>Documentation Output</strong></td>
+          <td>Installers snap blurry multimeter photos or text status updates with zero protocol verification.</td>
+          <td class="hl">One-tap PDF Install Report with site photo, pass/fail checklist, rail readings, sign-off &amp; JSONL.</td>
+        </tr>
+        <tr>
+          <td><strong>Hardware Reuse</strong></td>
+          <td>New protocol revisions force hardware refreshes and obsolete inventory sitting in warehouses.</td>
+          <td class="hl">Phase 2 Scope-View (100 kS/s Wi-Fi), custom SCBK, and TDR deploy via OTA on the identical PCB.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="margin-top: 12px;">
+      <div class="cl-title">Mobile &amp; Cryptographic Security Architecture</div>
+      A single iOS/Android <strong>Fleet App</strong> manages an entire crew’s FT-1.0 dongles using per-device pairing keys and
+      <strong>HMAC-SHA256</strong> authentication. Unattended 7-day captures are stored locally on non-volatile flash in
+      <strong>AES-256-GCM encrypted <code>.ebbx</code></strong> archives — protecting site telemetry from tampering during warranty and RMA reviews.
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 6 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 7: DIAGNOSTIC DOMAINS & SCENARIOS -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">Diagnostic Domains &amp; Representative Field Scenarios</h2>
+    </div>
+    <p>
+      The ACS Field Tester unifies four engineering domains into one guided 15-second workflow. Every session produces
+      structured, timestamped telemetry ready for RMA proof and automated post-processing.
+    </p>
+
+    <div class="grid-2" style="margin-bottom: 11px;">
+      <div class="card info">
+        <div class="ctag">Domain 01 · WG (6P Green)</div>
+        <h4>Wiegand (Tap, Emulate &amp; Swap)</h4>
+        <p><code>≥100 kΩ</code> Hi-Z sniffing &amp; open-drain TX emulation; 26/34/37-bit decode; FC/CN &amp; parity check; pulse width (20–100 µs); glitch count (&lt;20 µs); 5V/12V/24V pull-up; <code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>; <code>LED/BUZZ</code> trace.</p>
+      </div>
+      <div class="card pass">
+        <div class="ctag">Domain 02 · OSDP 3P (A, B, GND)</div>
+        <h4>OSDP v2.2 (Sniff, ACU &amp; PD)</h4>
+        <p>A/B polarity check; auto-baud (9600–230400); PD address scan (0–126); ID/CAP identity; poll latency &amp; CRC error %; plain-text NAK decode; default SC probe; <code>Sniff (Hi-Z)</code>, <code>ACU / CP</code> &amp; <code>PD</code> modes.</p>
+      </div>
+      <div class="card warn">
+        <div class="ctag">Domain 03 · PWR &amp; LOCK (0–30V AC/DC)</div>
+        <h4>Power Rails, Lock Sense &amp; Sag</h4>
+        <p>Continuous monitoring of <code>PWR</code> (5–48VDC), <code>V_reader</code> (<code>WG VDC</code>), and isolated differential <code>V_lock</code> (<code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags (min V / ms), <code>ACM8 PTC / FACP</code> drops, and OSDP NAK <code>0x05</code> resets.</p>
+      </div>
+      <div class="card soft">
+        <div class="ctag">Domain 04 · Bus Integrity</div>
+        <h4>Cable &amp; Bus Health</h4>
+        <p>Conductor continuity (PASS/FAIL); any-to-any short-circuit check (TBD pin matrix); loop resistance (Ω); RS-485 120Ω termination check (OK / missing / double 60Ω) on the OSDP 3P port.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 10px 0 6px;">Four Representative Field Scenarios (15-Second Wizard &amp; Black Box)</h3>
+    <div class="grid-2">
+      <div class="card pass">
+        <div class="ctag">Scenario A · Healthy Commission <span class="pill pill-green">PASS · OSDP SC</span></div>
+        <h4>OSDP v2.2 Verified &amp; Certified</h4>
+        <p><strong>LEDs:</strong> <code>PWR/BLE</code> Green · <code>WG/OSDP</code> Cyan · <code>LOG/ERR</code> Green<br>
+        <strong>Buzzer:</strong> 1× short chirp.<br>
+        <strong>Reading:</strong> PD #01 @ 115,200 bps, 0.0% CRC, 119.4 Ω termination, rail 12.4V → 12.1V (140 ms). Generates signed PDF Install Report immediately.</p>
+      </div>
+      <div class="card fail">
+        <div class="ctag">Scenario B · Installation Error <span class="pill pill-red">FAULT · WIRING</span></div>
+        <h4>Swapped D0/D1 + Missing 120Ω</h4>
+        <p><strong>LEDs:</strong> <code>PWR/BLE</code> Green · <code>WG/OSDP</code> Red · <code>LOG/ERR</code> Amber<br>
+        <strong>Buzzer:</strong> 3× fast beeps.<br>
+        <strong>Reading:</strong> Wiegand 26-bit H10301, <code>D0/D1</code> swapped, parity FAIL, 5.0V pull-up, RS-485 open (&gt;1.2 kΩ). Wizard instructs: <em>Swap Green/White &amp; add 120Ω terminator.</em></p>
+      </div>
+      <div class="card warn">
+        <div class="ctag">Scenario C · Power Supply Sag <span class="pill pill-amber">WARN · 9.4V SAG</span></div>
+        <h4>Inrush Sag Causes Reader Reboot</h4>
+        <p><strong>LEDs:</strong> <code>PWR/BLE</code> Amber · <code>WG/OSDP</code> Cyan · <code>LOG/ERR</code> Red<br>
+        <strong>Buzzer:</strong> 2× long tones.<br>
+        <strong>Reading:</strong> Rail drops from 12.3V to 9.4V for 210 ms, triggering OSDP <code>NAK 0x05</code> (Device Reset). Loop 4.8 Ω flags undersized PSU or high-resistance cable run.</p>
+      </div>
+      <div class="card info">
+        <div class="ctag">Scenario D · Intermittent Fault <span class="pill pill-cyan">LOG · 7D .EBBX</span></div>
+        <h4>Unattended 7-Day Black Box Capture</h4>
+        <p><strong>LEDs:</strong> <code>PWR/BLE</code> Green · <code>WG/OSDP</code> Cyan · <code>LOG/ERR</code> Amber pulse<br>
+        <strong>Buzzer:</strong> Silent logger mode.<br>
+        <strong>Reading:</strong> 168 hrs / 14,820 frames AES-256-GCM encrypted. Pinpoints 3 CRC burst spikes (18.4%) between 02:14–02:19 AM — isolating HVAC EMI or loose shielding.</p>
+      </div>
+    </div>
+
+    <div class="fig-box" style="margin-top: 11px;">
+      <div class="fig-title">Sample AI-Ready JSONL Output (Exported Alongside Encrypted .ebbx Archive)</div>
+      <div class="mono" style="background:#0f1f26; color:#cbd5e1; padding:8px 10px; border-radius:5px; line-height:1.5; word-break:break-all;">
+        {"ts":"2026-12-20T14:22:08Z","hw":"ACS-FT-1.0","mode":"OSDP_SNIFF_HIZ","osdp_port":"OSDP_3P","pd_addr":1,"baud":115200,"sc_state":"DEFAULT_SCBK_OK","crc_err_pct":0.0,"term_ohm":119.4,"v_rail_min":12.1,"verdict":"PASS_CERTIFIED_PDF_READY"}
+      </div>
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 7 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 8: ROADMAP & COMPETITIVE LANDSCAPE -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">07</span>
+      <h2 class="sec-title">Two-Phase Product Roadmap (MVP → OTA Expansion)</h2>
+    </div>
+    <div class="fig-box">
+      <div class="fig-title">Figure 3 · Accelerated Development &amp; Phase 2 OTA Expansion Timeline</div>
+      <div class="grid-4">
+        <div class="card soft">
+          <div class="ctag">Stage 1 · Alignment</div>
+          <h4>Kickoff &amp; TBDs Freeze</h4>
+          <p>Confirm 13-pin / 4-block BOM, exact TB pitch, enclosure &amp; Faseen OEM scope.</p>
+        </div>
+        <div class="card soft">
+          <div class="ctag">Stage 2 · Prototype</div>
+          <h4>PCB, FW &amp; Fleet App</h4>
+          <p>Bench unit (WG + OSDP 3P + PWR/LOCK) + BLE app + 7-day <code>.ebbx</code> ready.</p>
+        </div>
+        <div class="card info">
+          <div class="ctag">Stage 3 · 2.5–3.5 Mo</div>
+          <h4>FCC Part 15 &amp; Pilot</h4>
+          <p>500–1,000 unit pilot lot; ready for US channel rollout.</p>
+        </div>
+        <div class="card pass">
+          <div class="ctag">Phase 2 · OTA v2</div>
+          <h4>Same PCB · Zero Redesign</h4>
+          <p>100 kS/s Wi-Fi Scope-View, custom SCBK, TDR &amp; add-ons.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 8px;">
+      <div class="card info">
+        <div class="ctag">Phase 1 · MVP (2.5–3.5 Months)</div>
+        <h4>Turnkey Commercial Launch Scope</h4>
+        <ul class="clean">
+          <li><strong>Wiegand (WG):</strong> Hi-Z parallel tap, open-drain TX emulation, auto-decode (26/34/37-bit), parity check, <code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>, <code>LED/BUZZ</code> trace.</li>
+          <li><strong>OSDP v2.2 (3P):</strong> <code>Sniff (Hi-Z)</code>, <code>ACU / CP</code> &amp; <code>PD</code> emulation, auto-baud/addr scan, default SC probe, plain-text NAK decode, sw-switched 120Ω.</li>
+          <li><strong>Power &amp; Lock Sense:</strong> <code>PWR</code> (5–48VDC), <code>V_reader</code> (<code>WG VDC</code>), &amp; isolated <code>LOCK</code> (<code>0–30V AC/DC</code>) sag/PTC/FACP alerts, 120Ω check.</li>
+          <li><strong>Fleet &amp; Logging:</strong> Multi-Device Keychain + HMAC, 7-day encrypted <code>.ebbx</code> + AI-Ready JSONL, PDF Install Report.</li>
+        </ul>
+      </div>
+      <div class="card pass">
+        <div class="ctag">Phase 2 · OTA Firmware / App v2</div>
+        <h4>Zero PCB or Enclosure Redesign</h4>
+        <ul class="clean">
+          <li><strong>Live Oscilloscope (Scope-View):</strong> Raw 100 kS/s <code>D0/D1</code> and rail waveforms streamed over Wi-Fi for replay.</li>
+          <li><strong>Extended Protocol Pack:</strong> Custom Wiegand bit formats, custom SCBK key provisioning, multi-drop RS-485 collision detection.</li>
+          <li><strong>Optional Field Add-Ons:</strong> BLE/external current clamp accessory &amp; cable length / TDR fault-distance estimator.</li>
+          <li><strong>PRO Subscription Model (`-18%` US Pricing):</strong> Base diagnostics &amp; critical bug/security patches remain <strong>free forever offline</strong>. Optional <code>FT-PRO</code> (<code>$11.99/mo</code> or <code>$99/yr</code> Solo; <code>$249/yr</code> Team for 3 units + <code>$65/yr</code> extra; <code>$289</code> MSRP Bundle with 1 yr PRO; 3 months free trial) unlocks all 8 Phase 2 Pro Tools (<code>OSDP Check</code>, <code>Term Log</code>, <code>Scope-View</code>, <code>TDR</code>, etc.), OSDP protocol updates, company-branded PDFs, and cloud log/PDF archive.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-block" style="margin-top: 14px;">
+    <div class="sec-head">
+      <span class="sec-num">08</span>
+      <h2 class="sec-title">Competitive Landscape &amp; US Market Positioning</h2>
+    </div>
+    <p>
+      Benchmarked directly against established Cypress diagnostic tools sold through US channels (JMAC, AllDataResource).
+      The ACS FT-1.0 delivers substantially broader dual-side diagnostic coverage at a disruptive sub-$200 street price.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Capability / US Pricing</th>
+          <th style="width: 21%;">Cypress OTT-2100</th>
+          <th style="width: 23%;">Cypress WDG-6112</th>
+          <th style="width: 28%;">ACS Field Tester (FT-1.0)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>US Street / MSRP</strong></td>
+          <td class="mono">$152</td>
+          <td class="mono">$303 – $391</td>
+          <td class="hl mono">$189 Street / $249 MSRP</td>
+        </tr>
+        <tr>
+          <td><strong>Form Factor</strong></td>
+          <td>Basic handheld</td>
+          <td>USB (Windows laptop req.)</td>
+          <td class="hl">BLE 13-pin / 4-block box + iOS/Android App</td>
+        </tr>
+        <tr>
+          <td><strong>Wiegand Monitor &amp; TX</strong></td>
+          <td>No</td>
+          <td>Read-only (PC)</td>
+          <td class="hl">Yes (WG Tap + TX Swap + Auto-Invert + LED/BUZZ)</td>
+        </tr>
+        <tr>
+          <td><strong>OSDP ACU/PD + Wizard</strong></td>
+          <td>COMSET only</td>
+          <td>Read-only (PC)</td>
+          <td class="hl">Yes (Sniff/ACU/PD + Auto-Diagnose)</td>
+        </tr>
+        <tr>
+          <td><strong>PSU-Sag / 120Ω Check</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td class="hl">Yes (Buzzer + Voltage Alert)</td>
+        </tr>
+        <tr>
+          <td><strong>Multi-Device Fleet App</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td class="hl">Yes (Keychain + HMAC-SHA256)</td>
+        </tr>
+        <tr>
+          <td><strong>Encrypted 7-Day Logger</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td class="hl">Yes (.ebbx + AI-Ready JSONL)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 8 of 9</span>
+  </div>
+</section>
+
+<!-- PAGE 9: GTM & NEXT STEPS -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head">
+      <span class="sec-num">09</span>
+      <h2 class="sec-title">Go-To-Market Vision &amp; Partnership Next Steps</h2>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <div class="card soft">
+        <div class="ctag">OEM &amp; Brand Architecture (Flexible)</div>
+        <h4>Built for Scalable DFM</h4>
+        <p>
+          Faseen is engaged as a prospective OEM, manufacturing, or R&amp;D partner to validate DFM, BOM cost targets
+          (<strong>~$45 pilot landed → ~$35 scale</strong>), enclosure tooling for the FT-1.0 13-pin / 4-block housing, and automated
+          test-jig readiness. Brand ownership and commercial licensing terms remain open and flexible.
+        </p>
+      </div>
+      <div class="card soft">
+        <div class="ctag">Prospective US Channel Path</div>
+        <h4>Two-Tier Commercial Distribution</h4>
+        <p>
+          The <strong>$150 Wholesale / $189 Street / $249 MSRP</strong> ladder is structured specifically for US two-tier
+          security distribution — such as <strong>ADI, Wesco, JMAC, and Alarmax</strong>. Established US market players such as
+          <strong>ENFORCER (SECO-LARM)</strong> represent a strong prospective future partner or distributor for catalog placement and reader bundling.
+        </p>
+      </div>
+    </div>
+
+    <div class="fig-box" style="margin-bottom: 12px;">
+      <div class="fig-title">Target US Two-Tier Value Chain ($0 → $249 MSRP)</div>
+      <div style="display:grid; grid-template-columns: 45fr 12fr 93fr 39fr 60fr; border-radius:5px; overflow:hidden; border:1px solid #cbd5e1; font-size:7.6pt; text-align:center;">
+        <div style="background:#1e293b; color:#fff; padding:9px 4px;"><strong>~$45</strong><br><span style="font-size:6.5pt;">Landed Cost</span></div>
+        <div style="background:#fef3c7; color:#92400e; padding:9px 4px;"><strong>$12</strong><br><span style="font-size:6.5pt;">Royalty*</span></div>
+        <div style="background:#dcfce7; color:#166534; padding:9px 4px;"><strong>+$93 (62%)</strong><br><span style="font-size:6.5pt;">Brand / OEM GP</span></div>
+        <div style="background:#cffafe; color:#155e75; padding:9px 4px;"><strong>+$39 (~21%)</strong><br><span style="font-size:6.5pt;">Dist. ($189 St)</span></div>
+        <div style="background:#f1f5f9; color:#334155; padding:9px 4px;"><strong>+$60 (~24%)</strong><br><span style="font-size:6.5pt;">MSRP $249</span></div>
+      </div>
+      <div style="font-size:7.1pt; color:var(--muted); margin-top:5px;">
+        *Illustrative two-tier structure from partner deck; final commercial terms, NRE recoupment, and royalties remain TBD pending alignment.
+      </div>
+    </div>
+
+    <h3 style="font-size: 10pt; margin: 12px 0 6px;">Recommended Alignment Path with Faseen</h3>
+    <div class="grid-3">
+      <div class="card info">
+        <div class="ctag">Step 01 · Alignment</div>
+        <h4>Technical &amp; OEM Call</h4>
+        <p>Review FT-1.0 13-pin / 4-block port spec, close the pre-PCB TBDs (p. 6), align on target BOM (~$45 pilot), and confirm flexible partnership roles.</p>
+      </div>
+      <div class="card warn">
+        <div class="ctag">Step 02 · Validation</div>
+        <h4>Working Bench Prototype</h4>
+        <p>Evaluate a functional bench unit (<code>PWR</code> + <code>LOCK</code> + <code>WG</code> + <code>OSDP 3P</code> + BLE + <code>.ebbx</code> logger) against live readers &amp; panels.</p>
+      </div>
+      <div class="card pass">
+        <div class="ctag">Step 03 · Launch</div>
+        <h4>DFM &amp; Pilot Readiness</h4>
+        <p>Finalize BRD commercial terms (TBD), initiate FCC Part 15 testing, and execute the 2.5–3.5 month path to pilot production.</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 14px;">
+      <div class="cl-title">Summary of Reference Files (v3.0 Package)</div>
+      <ul class="clean" style="margin-top: 3px;">
+        <li><strong>Project Vision PDF:</strong> <code>ACS_Field_Tester_Project_Vision_Faseen_v3.pdf</code> (this document)</li>
+        <li><strong>Hardware Port Spec:</strong> <code>ACS_Field_Tester_Port_Spec_v1.md</code> (13-pin / 4-block matrix + TBDs checklist)</li>
+        <li><strong>Interactive US Partner Dossier:</strong> <code>ENFORCER_Field_Tester_—_US_Market___Taiwan_OEM_Partner_Dos.html</code></li>
+        <li><strong>Product Render:</strong> <code>ACS_Tester_v3.jpeg</code> (Model ACS FT-1.0)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="running-foot">
+    <span>ACS Field Tester · Project Vision Document (ACS-FT-VIS-3.0) · Prepared for Faseen</span>
+    <span>Page 9 of 9</span>
+  </div>
+</section>
+
+</body>
+</html>

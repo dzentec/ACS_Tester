@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>ENFORCER Field Tester — US Market &amp; Taiwan OEM Partner Dossier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora surface & color system */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --sage-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --amber-border: 1px solid color-mix(in srgb, var(--data-3) 38%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --error-border: 1px solid color-mix(in srgb, var(--error) 38%, transparent);
+      --grid-glow: radial-gradient(ellipse 80% 50% at 15% 0%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 70%);
+
+      /* 3. Shared tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale — Narrative */
+      --display-size: clamp(2.35rem, 1.5rem + 3.4vw, 4rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      background-image: var(--grid-glow);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      line-height: 1.06;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.14;
+    }
+    .card-title {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+      max-width: 65ch;
+      margin: 0;
+    }
+    .prose {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+    .prose strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top anchor nav bar inside flow */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .nav-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--primary);
+      border-color: var(--outline);
+      background: var(--surface-container);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-recessed {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Hero layout */
+    .hero-block {
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .hero-copy {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .tagline-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .spec-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .spec-chip-accent {
+      background: var(--cyan-tint);
+      border: var(--cyan-border);
+      color: var(--on-primary-container);
+    }
+    .meta-footer-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .metric-note {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Section rhythm */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Card grids */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .problem-card {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .problem-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: var(--label-tracking);
+    }
+
+    /* Architecture grid */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .feature-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .feature-item {
+      display: grid;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .feature-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .feature-icon {
+      color: var(--primary);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
+    /* Interactive Bench Simulator */
+    .bench-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn-primary-active,
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .led-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .led-node {
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: center;
+      text-align: center;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .led-bulb {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+    }
+    .led-pass { background: var(--tertiary); border-color: var(--tertiary); }
+    .led-warn { background: var(--data-3); border-color: var(--data-3); }
+    .led-fail { background: var(--error); border-color: var(--error); }
+    .led-cyan { background: var(--primary); border-color: var(--primary); }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .chip-pass { background: var(--sage-tint); color: var(--tertiary); border: var(--sage-border); }
+    .chip-warn { background: var(--amber-tint); color: var(--data-3); border: var(--amber-border); }
+    .chip-fail { background: var(--error-tint); color: var(--error); border: var(--error-border); }
+    .chip-cyan { background: var(--cyan-tint); color: var(--primary); border: var(--cyan-border); }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .telemetry-cell {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .telemetry-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .log-stream {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .highlight-col {
+      background: color-mix(in srgb, var(--primary) 6%, transparent);
+    }
+    .highlight-head {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, var(--surface-container));
+    }
+
+    /* Economics interactive calculator */
+    .econ-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .input-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .input-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    input[type="number"], select {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-xl);
+    }
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .chart-shell {
+      position: relative;
+      min-height: 340px;
+      width: 100%;
+    }
+
+    /* Value chain stack bar */
+    .chain-bar {
+      display: grid;
+      grid-template-columns: 45fr 12fr 93fr 39fr 60fr;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: var(--hairline);
+      min-height: 52px;
+    }
+    .chain-seg {
+      display: grid;
+      align-content: center;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      line-height: 1.25;
+      border-right: var(--hairline);
+    }
+    .chain-seg:last-child { border-right: none; }
+    .seg-landed { background: var(--surface-container-high); color: var(--on-surface); }
+    .seg-royalty { background: color-mix(in srgb, var(--data-3) 22%, var(--surface-container)); color: var(--data-3); }
+    .seg-profit { background: color-mix(in srgb, var(--tertiary) 24%, var(--surface-container)); color: var(--tertiary); }
+    .seg-dist { background: color-mix(in srgb, var(--primary) 22%, var(--surface-container)); color: var(--on-primary-container); }
+    .seg-headroom { background: var(--surface-container-low); color: var(--on-surface-variant); }
+
+    /* Roadmap & milestones */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .milestone-card {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    /* Source footer */
+    .doc-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+    }
+
+    /* Container queries for component cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .dual-input-row { grid-template-columns: 1fr; }
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .hero-split,
+      .arch-grid,
+      .bench-grid,
+      .econ-layout {
+        grid-template-columns: 1fr;
+      }
+      .chain-bar {
+        grid-template-columns: 1fr;
+      }
+      .chain-seg {
+        border-right: none;
+        border-bottom: var(--hairline);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .panel { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- Section navigation -->
+      <nav class="section-nav" aria-label="Dossier sections">
+        <a class="nav-link" href="#overview">Overview</a>
+        <a class="nav-link" href="#problem">US Field Problem</a>
+        <a class="nav-link" href="#architecture">Hardware &amp; Simulator</a>
+        <a class="nav-link" href="#parameters">Parameters &amp; Roadmap</a>
+        <a class="nav-link" href="#competitive">US Market Landscape</a>
+        <a class="nav-link" href="#economics">Unit Economics &amp; ROI</a>
+        <a class="nav-link" href="#partnership">Taiwan OEM Terms</a>
+      </nav>
+
+      <!-- HERO / EXECUTIVE OVERVIEW -->
+      <section id="overview" class="hero-block">
+        <div class="hero-split">
+          <div class="hero-copy">
+            <p class="tagline-text">A "Fluke for Access Control" — Turnkey Reference Design for US Distribution</p>
+            <h1 class="hero-title">ENFORCER Field Tester</h1>
+            <p class="lede">
+              Pocket-sized Wiegand, OSDP v2.2, and Lock Diagnostic Dongle with a Multi-Device Fleet App and Encrypted 7-Day "Black Box" Logging — engineered for Taiwan manufacturing and US two-tier distribution through ADI, Wesco, JMAC, and Alarmax.
+            </p>
+            <div class="spec-strip">
+              <span class="spec-chip">No Screen / No LiPo</span>
+              <span class="spec-chip">5–48V DC (PWR) + USB-C</span>
+              <span class="spec-chip">WG Tap + OSDP CP/PD Bridge</span>
+              <span class="spec-chip">0–30V AC/DC Lock Sense</span>
+              <span class="spec-chip">16-Pin Hybrid TB (5.0mm)</span>
+              <span class="spec-chip">BLE + iOS/Android App</span>
+              <span class="spec-chip">FCC Part 15 Only</span>
+              <span class="spec-chip spec-chip-accent">$189 Street / $249 MSRP</span>
+            </div>
+            <p class="meta-footer-line">Prepared for Lawrence, SECO-LARM (ENFORCER) · December 2026 · Manufactured in Taiwan</p>
+          </div>
+
+          <!-- Product Render + Technical SVG Hardware & App Schematic -->
+          <div class="panel" style="display: grid; gap: var(--space-md);" aria-label="ENFORCER Field Tester hardware render and BLE mobile link schematic">
+            <p class="data-label">Reference Enclosure · 16-Pin / 5-Block Hybrid (5.0 mm Pluggable TB)</p>
+            <img src="ACS_Tester_v2.jpeg" alt="ACS Field Tester rugged enclosure with 16-pin 5-block hybrid layout (WG, OSDP CP, PWR, LOCK, OSDP PD) and right-side USB-C" style="width:100%; height:auto; display:block; border-radius: var(--rounded); border: var(--hairline);">
+            <svg viewBox="0 0 460 280" width="100%" height="auto" role="img" aria-label="Diagram of screenless ACS Field Tester 16-pin hybrid dongle connected via BLE to Fleet App" style="display:block;">
+              <!-- Dongle Enclosure -->
+              <rect x="16" y="20" width="196" height="240" rx="12" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="32" y="46" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="11" font-weight="600">ACS FT-1.0 DONGLE</text>
+              <text x="32" y="61" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">NO SCREEN · NO LIPO</text>
+
+              <!-- 3 RGB LEDs -->
+              <circle cx="44" cy="84" r="6.5" fill="var(--tertiary)"/>
+              <circle cx="70" cy="84" r="6.5" fill="var(--primary)"/>
+              <circle cx="96" cy="84" r="6.5" fill="var(--data-3)"/>
+              <text x="112" y="87" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">PWR/BLE · WG/OSDP · LOG</text>
+
+              <!-- Top Edge: WG (6P) + OSDP CP (3P) -->
+              <rect x="30" y="102" width="168" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="40" y="117" fill="var(--tertiary)" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">TOP · WG (6P) + OSDP CP (3P)</text>
+              <text x="40" y="130" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="8.2">WG: D0 D1 LED BUZZ GND VDC</text>
+              <text x="40" y="141" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.2">OSDP CP: A1 B1 GND1 (ISO)</text>
+
+              <!-- Bottom Edge: PWR (2P) + LOCK (2P) + OSDP PD (3P) -->
+              <rect x="30" y="154" width="168" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <text x="40" y="169" fill="var(--primary)" font-family="Geist Mono, monospace" font-size="8.5" font-weight="600">BOT · PWR(2P) LOCK(2P) PD(3P)</text>
+              <text x="40" y="182" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="8.2">PWR+/-(5-48V) · LOCK+/-(30V)</text>
+              <text x="40" y="193" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.2">OSDP PD: A2 B2 GND2 (ISO)</text>
+
+              <!-- Right Edge: Clean USB-C + 7-Day Flash -->
+              <rect x="30" y="206" width="82" height="40" rx="5" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="38" y="222" fill="var(--data-3)" font-family="Geist Mono, monospace" font-size="8.2" font-weight="600">RIGHT · USB-C</text>
+              <text x="38" y="236" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.2">5V PWR / DATA</text>
+              <rect x="120" y="206" width="78" height="40" rx="5" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="128" y="222" fill="var(--tertiary)" font-family="Geist Mono, monospace" font-size="8.5">7-DAY .EBBX</text>
+              <text x="128" y="236" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.2">BLACK BOX</text>
+
+              <!-- BLE Link -->
+              <path d="M 218 140 L 266 140" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4 4"/>
+              <circle cx="242" cy="140" r="14" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1"/>
+              <text x="231" y="143" fill="var(--on-primary-container)" font-family="Geist Mono, monospace" font-size="9" font-weight="600">BLE</text>
+
+              <!-- Smartphone Fleet App -->
+              <rect x="272" y="20" width="172" height="240" rx="14" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="288" y="46" fill="var(--primary)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">FLEET APP (iOS/AND)</text>
+              <rect x="286" y="60" width="144" height="36" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="296" y="76" fill="var(--tertiary)" font-family="Geist Mono, monospace" font-size="9">15s AUTO-DIAGNOSE</text>
+              <text x="296" y="89" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">PASS/FAIL + NAK TEXT</text>
+
+              <rect x="286" y="106" width="144" height="40" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="296" y="123" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="9">KEYCHAIN + HMAC</text>
+              <text x="296" y="137" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">MULTI-DEVICE FLEET</text>
+
+              <rect x="286" y="156" width="144" height="40" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)"/>
+              <text x="296" y="173" fill="var(--on-surface)" font-family="Geist Mono, monospace" font-size="9">PDF INSTALL REPORT</text>
+              <text x="296" y="187" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">+ SITE PHOTO + JSONL</text>
+
+              <text x="288" y="220" fill="var(--tertiary)" font-family="Geist Mono, monospace" font-size="9">ZERO CLOUD REQUIRED</text>
+              <text x="288" y="235" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="8.5">FCC PART 15 ONLY</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Executive Headline KPIs -->
+        <div class="kpi-grid">
+          <div class="panel metric-tile">
+            <p class="data-label">Wholesale Gross Margin</p>
+            <div class="metric-value">62%</div>
+            <div class="metric-delta">+$93 gross profit / unit at $150 wholesale</div>
+            <div class="metric-note">Expands toward ~69% at 2,000+ units/yr</div>
+          </div>
+          <div class="panel metric-tile">
+            <p class="data-label">Landed Cost (TW → US)</p>
+            <div class="metric-value">~$45</div>
+            <div class="metric-delta">Compresses toward ~$35 at scale</div>
+            <div class="metric-note">500–1k pilot run · PCB, isolation, box, test, freight</div>
+          </div>
+          <div class="panel metric-tile">
+            <p class="data-label">Cash Break-Even</p>
+            <div class="metric-value">~237 units</div>
+            <div class="metric-delta">$22,000 ($15k NRE + ~$7k FCC) / $93 GP</div>
+            <div class="metric-note">500-unit pilot nets $27,500 cash profit</div>
+          </div>
+          <div class="panel metric-tile">
+            <p class="data-label">Time to Pilot Production</p>
+            <div class="metric-value">2.5–3.5 mo</div>
+            <div class="metric-delta">100% NRE recouped in 2,500 units</div>
+            <div class="metric-note">Taiwan manufacturing under ENFORCER brand</div>
+          </div>
+        </div>
+
+
+        <!-- Hardware I/O & Port Specification Table -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="data-label">Hardware I/O &amp; Port Specification (16-Pin / 5-Block Pluggable TBs · 5.0 mm Pitch)</span>
+            <span class="mono-val" style="font-size: var(--label-size); color: var(--primary);">Model ACS FT-1.0 · 16-Pin Hybrid Layout</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Enclosure Edge</th>
+                  <th>Port Label</th>
+                  <th>Color / Type</th>
+                  <th>Pinout (Left → Right)</th>
+                  <th>Function / Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Top-Left (Wiegand)</strong></td>
+                  <td class="mono-val"><strong>WG</strong></td>
+                  <td>Green · 6-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">D0, D1, LED, BUZZ, GND, VDC</td>
+                  <td>Parallel Wiegand tap (<code>≥100 kΩ</code> Hi-Z) + Open-Drain TX emulation (<code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>) + <code>LED/BUZZ</code> read/control + <code>V_reader</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Top-Right (Controller / CP)</strong></td>
+                  <td class="mono-val"><strong>OSDP CP</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A1, B1, GND1</td>
+                  <td>Isolated RS-485 channel 1 (emulates PD to controller or bridges to <code>OSDP PD</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Left (Tester Power)</strong></td>
+                  <td class="mono-val"><strong>PWR</strong></td>
+                  <td>Orange · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">PWR+, PWR-</td>
+                  <td><code>5–48V DC</code> tester power input with surge &amp; reverse-polarity protection</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Center (Lock Sense)</strong></td>
+                  <td class="mono-val"><strong>LOCK</strong></td>
+                  <td>Yellow · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">LOCK+, LOCK-</td>
+                  <td>Isolated differential <code>0–30V AC/DC</code> Lock Sense (<code>V_lock</code>, <code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags &amp; <code>ACM8 PTC / FACP</code> drops; unplugs without dropping tester power</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Right (Reader / PD)</strong></td>
+                  <td class="mono-val"><strong>OSDP PD</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A2, B2, GND2</td>
+                  <td>Isolated RS-485 channel 2 (emulates ACU/CP to reader or bridges to <code>OSDP CP</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Right Edge (Clean Edge)</strong></td>
+                  <td class="mono-val"><strong>USB-C</strong></td>
+                  <td>Recessed USB Type-C</td>
+                  <td class="mono-val">USB-C (5V PWR / Data)</td>
+                  <td>Only port on right edge (no protruding TB); power bank 5V supply, FW update &amp; log export</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: THE US FIELD PROBLEM -->
+      <section id="problem" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">01 · US Market Pain Point</p>
+          <h2 class="section-title">Installation Errors Cost Truck Rolls — and Drive False RMAs</h2>
+          <p class="prose">
+            As US commercial access control migrates from legacy Wiegand to <strong>OSDP v2.2</strong>, field troubleshooting gets exponentially harder. Installers arrive without protocol visibility, burn hours on tech-support lines, and return healthy readers as false RMAs. Existing Cypress testers are fragmented, single-purpose, or tethered to a Windows laptop.
+          </p>
+        </div>
+
+        <div class="card-grid-4">
+          <article class="panel problem-card">
+            <span class="problem-index">FAILURE 01 · PHYSICAL LAYER</span>
+            <h3 class="card-title">Swapped Pairs &amp; Missing 120Ω</h3>
+            <p class="prose">Swapped Wiegand D0/D1 or RS-485 A/B wires and missing or doubled 120Ω bus termination cause intermittent card drops that look like dead hardware.</p>
+          </article>
+          <article class="panel problem-card">
+            <span class="problem-index">FAILURE 02 · OSDP PROTOCOL</span>
+            <h3 class="card-title">Baud, Address &amp; SCBK Mismatches</h3>
+            <p class="prose">Mismatched OSDP baud rates (9600–230400), PD addresses (0–126), or Secure Channel Base Keys (SCBK) silently lock out readers with cryptic NAK frames.</p>
+          </article>
+          <article class="panel problem-card">
+            <span class="problem-index">FAILURE 03 · POWER &amp; LOCKS</span>
+            <h3 class="card-title">Lock Inrush PSU Sag</h3>
+            <p class="prose">High-inrush electric strikes and maglocks pull down under-sized power supplies during unlock, browning out and rebooting access readers mid-transaction.</p>
+          </article>
+          <article class="panel problem-card">
+            <span class="problem-index">FAILURE 04 · CHANNEL COST</span>
+            <h3 class="card-title">Blind Guessing &amp; False RMAs</h3>
+            <p class="prose">Without timestamped proof at the door, installers replace working readers, driving $150–$250+ US truck rolls and avoidable RMA processing costs for SECO-LARM.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SOLUTION ARCHITECTURE + INTERACTIVE BENCH SIMULATOR -->
+      <section id="architecture" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">02 · Solution Architecture &amp; Live Bench Simulation</p>
+          <h2 class="section-title">Rugged Screenless BLE Box + Multi-Device Fleet App</h2>
+          <p class="prose">
+            A compact, battery-free terminal box wired directly at the door streams real-time telemetry via Bluetooth Low Energy to any technician's iOS or Android smartphone — with zero cloud dependency and zero UL 294 compliance drag.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="panel">
+            <p class="data-label" style="margin-bottom: var(--space-md);">Key Hardware &amp; Compliance Design Choices</p>
+            <ul class="feature-list">
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="cpu" aria-hidden="true"></span>
+                  <span>No Screen, No LiPo Battery</span>
+                </div>
+                <p class="prose">Cuts BOM roughly in half, maximizes enclosure ruggedness for Taiwan production, and eliminates lithium-battery air/ground hazmat shipping regulations.</p>
+              </li>
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="zap" aria-hidden="true"></span>
+                  <span>Universal 5–48V DC or USB-C Power</span>
+                </div>
+                <p class="prose">Runs directly off controller/lock DC power lines via a dedicated 2-pin pluggable terminal block (with full surge &amp; reverse-polarity protection) or any standard USB-C power bank.</p>
+              </li>
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="git-compare" aria-hidden="true"></span>
+                  <span>16-Pin Hybrid Architecture (5 Pluggable TBs, 5.0 mm Pitch)</span>
+                </div>
+                <p class="prose">Top edge houses <code>WG</code> (6-pin parallel tap &amp; open-drain TX with <code>TX Swap D0↔D1</code> + <code>Auto-Invert</code>) and isolated <code>OSDP CP</code> (3-pin); bottom edge houses <code>PWR</code> (2-pin), isolated differential <code>LOCK</code> (2-pin, 0–30V AC/DC), and <code>OSDP PD</code> (3-pin); right edge has only recessed <code>USB-C</code>.</p>
+              </li>
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="volume-2" aria-hidden="true"></span>
+                  <span>Hands-Free Door Feedback</span>
+                </div>
+                <p class="prose">3 high-visibility RGB LEDs plus a loud onboard buzzer give immediate audio-visual confirmation on lock strikes, card reads, and cable continuity.</p>
+              </li>
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="shield-check" aria-hidden="true"></span>
+                  <span>Fleet Keychain + Encrypted 7-Day Black Box</span>
+                </div>
+                <p class="prose">Multi-device iOS/Android Fleet App with per-device Keychain + HMAC pairing, 15-second Auto-Diagnose Wizard, and 7-day <code>.ebbx</code> + AI-Ready JSONL capture.</p>
+              </li>
+              <li class="feature-item">
+                <div class="feature-head">
+                  <span class="feature-icon" data-lucide="file-check-2" aria-hidden="true"></span>
+                  <span>FCC Part 15 Only · One-Tap PDF Install Report</span>
+                </div>
+                <p class="prose">Classified as a non-life-safety test instrument (no UL 294 required, ~$5–7k FCC Part 15). Generates a branded ENFORCER PDF audit with site photo and tech sign-off.</p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Interactive Bench Simulator -->
+          <div class="panel card-wrapper">
+            <div style="display: grid; gap: var(--space-md);">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <div>
+                  <p class="data-label">Interactive Diagnostic Bench</p>
+                  <h3 class="card-title">15-Second Auto-Diagnose &amp; .ebbx Black Box Preview</h3>
+                </div>
+                <span id="sim-verdict-chip" class="status-chip chip-pass">PASS · OSDP SECURE</span>
+              </div>
+
+              <div>
+                <p class="data-label" style="margin-bottom: var(--space-xs);">Select Field Scenario</p>
+                <div class="bench-controls" role="group" aria-label="Field diagnostic scenarios">
+                  <button type="button" id="btn-scen-osdp" class="btn btn-primary" onclick="selectScenario('osdp')">Healthy OSDP v2.2</button>
+                  <button type="button" id="btn-scen-wiegand" class="btn btn-secondary" onclick="selectScenario('wiegand')">Swapped D0/D1 + 120Ω</button>
+                  <button type="button" id="btn-scen-sag" class="btn btn-secondary" onclick="selectScenario('sag')">Lock PSU Sag (9.4V)</button>
+                  <button type="button" id="btn-scen-ebbx" class="btn btn-secondary" onclick="selectScenario('ebbx')">7-Day .ebbx Logger</button>
+                </div>
+              </div>
+
+              <!-- Dongle LEDs + Buzzer -->
+              <div class="panel-recessed" style="display: grid; gap: var(--space-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                  <span class="data-label">Hardware Indicator State</span>
+                  <span id="sim-buzzer" class="mono-val" style="font-size: var(--label-size); color: var(--primary);">BUZZER: 1× SHORT CHIRP (PASS)</span>
+                </div>
+                <div class="led-row">
+                  <div class="led-node">
+                    <span id="led-pwr" class="led-bulb led-pass"></span>
+                    <span class="data-label">PWR / BLE</span>
+                    <span id="led-pwr-txt" class="mono-val" style="font-size: 0.72rem; color: var(--on-surface-variant);">12.4V OK</span>
+                  </div>
+                  <div class="led-node">
+                    <span id="led-data" class="led-bulb led-cyan"></span>
+                    <span class="data-label">WG / OSDP</span>
+                    <span id="led-data-txt" class="mono-val" style="font-size: 0.72rem; color: var(--on-surface-variant);">115.2k SC</span>
+                  </div>
+                  <div class="led-node">
+                    <span id="led-lock" class="led-bulb led-pass"></span>
+                    <span class="data-label">LOG / ERR</span>
+                    <span id="led-lock-txt" class="mono-val" style="font-size: 0.72rem; color: var(--on-surface-variant);">120Ω OK</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Telemetry Readouts -->
+              <div class="telemetry-grid">
+                <div class="telemetry-cell">
+                  <span class="data-label" id="tel-k1">Protocol / Mode</span>
+                  <span class="telemetry-val" id="tel-v1">OSDP v2.2 · PD #01</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="data-label" id="tel-k2">Timing / Signal</span>
+                  <span class="telemetry-val" id="tel-v2">115,200 bps · 0.0% CRC</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="data-label" id="tel-k3">Power / Lock Rail</span>
+                  <span class="telemetry-val" id="tel-v3">12.4V → 12.1V (140 ms)</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="data-label" id="tel-k4">Bus Termination</span>
+                  <span class="telemetry-val" id="tel-v4">119.4 Ω (Terminated)</span>
+                </div>
+              </div>
+
+              <!-- Inline Voltage / Signal SVG Trace -->
+              <div class="panel-recessed" style="display: grid; gap: var(--space-xs);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="data-label">App Telemetry Trace (V_lock / Bus Activity)</span>
+                  <span id="sim-trace-note" class="mono-val" style="font-size: 0.75rem; color: var(--tertiary);">Stable 12V rail · Zero drop</span>
+                </div>
+                <svg viewBox="0 0 420 78" width="100%" height="78" role="img" aria-label="Telemetry trace waveform">
+                  <line x1="0" y1="20" x2="420" y2="20" stroke="var(--outline-variant)" stroke-dasharray="3 3"/>
+                  <line x1="0" y1="58" x2="420" y2="58" stroke="var(--outline-variant)" stroke-dasharray="3 3"/>
+                  <text x="4" y="16" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">12.5V</text>
+                  <text x="4" y="72" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9">9.0V</text>
+                  <path id="sim-waveform-path" d="M 38 22 L 130 22 L 142 26 L 165 25 L 176 22 L 414 22" fill="none" stroke="var(--tertiary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- AI-Ready JSONL / Diagnostic Verdict Log -->
+              <div>
+                <p class="data-label" style="margin-bottom: var(--space-xs);">Wizard Diagnosis &amp; AI-Ready JSONL / .ebbx Output</p>
+                <pre id="sim-log" class="log-stream"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware I/O & Port Specification Table -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="data-label">Hardware I/O &amp; Port Specification (16-Pin / 5-Block Pluggable TBs · 5.0 mm Pitch)</span>
+            <span class="mono-val" style="font-size: var(--label-size); color: var(--primary);">Model ACS FT-1.0 · 16-Pin Hybrid Layout</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Enclosure Edge</th>
+                  <th>Port Label</th>
+                  <th>Color / Type</th>
+                  <th>Pinout (Left → Right)</th>
+                  <th>Function / Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Top-Left (Wiegand)</strong></td>
+                  <td class="mono-val"><strong>WG</strong></td>
+                  <td>Green · 6-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">D0, D1, LED, BUZZ, GND, VDC</td>
+                  <td>Parallel Wiegand tap (<code>≥100 kΩ</code> Hi-Z) + Open-Drain TX emulation (<code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>) + <code>LED/BUZZ</code> read/control + <code>V_reader</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Top-Right (Controller / CP)</strong></td>
+                  <td class="mono-val"><strong>OSDP CP</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A1, B1, GND1</td>
+                  <td>Isolated RS-485 channel 1 (emulates PD to controller or bridges to <code>OSDP PD</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Left (Tester Power)</strong></td>
+                  <td class="mono-val"><strong>PWR</strong></td>
+                  <td>Orange · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">PWR+, PWR-</td>
+                  <td><code>5–48V DC</code> tester power input with surge &amp; reverse-polarity protection</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Center (Lock Sense)</strong></td>
+                  <td class="mono-val"><strong>LOCK</strong></td>
+                  <td>Yellow · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">LOCK+, LOCK-</td>
+                  <td>Isolated differential <code>0–30V AC/DC</code> Lock Sense (<code>V_lock</code>, <code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags &amp; <code>ACM8 PTC / FACP</code> drops; unplugs without dropping tester power</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Right (Reader / PD)</strong></td>
+                  <td class="mono-val"><strong>OSDP PD</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A2, B2, GND2</td>
+                  <td>Isolated RS-485 channel 2 (emulates ACU/CP to reader or bridges to <code>OSDP CP</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Right Edge (Clean Edge)</strong></td>
+                  <td class="mono-val"><strong>USB-C</strong></td>
+                  <td>Recessed USB Type-C</td>
+                  <td class="mono-val">USB-C (5V PWR / Data)</td>
+                  <td>Only port on right edge (no protruding TB); power bank 5V supply, FW update &amp; log export</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PARAMETERS MEASURED & 2-PHASE ROADMAP -->
+      <section id="parameters" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">03 · Engineering Telemetry &amp; Product Roadmap</p>
+          <h2 class="section-title">Real Engineering Data at the Door — Built for Phase 2 Expansion</h2>
+          <p class="prose">
+            Every diagnostic session is timestamped and stored locally in the app for RMA verification and warranty proof. Phase 2 unlocks a 100 kS/s Wi-Fi Live Oscilloscope and extended protocol diagnostics on the <strong>exact same Taiwan PCB and enclosure</strong>.
+          </p>
+        </div>
+
+        <!-- Filterable Parameter Table -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="data-label">Measured &amp; Logged Parameter Matrix</span>
+            <div class="bench-controls" role="group" aria-label="Filter parameters by category">
+              <button type="button" id="flt-all" class="btn btn-primary" onclick="filterParams('all')">All Domains</button>
+              <button type="button" id="flt-wiegand" class="btn btn-secondary" onclick="filterParams('wiegand')">Wiegand</button>
+              <button type="button" id="flt-osdp" class="btn btn-secondary" onclick="filterParams('osdp')">OSDP v2.2</button>
+              <button type="button" id="flt-lock" class="btn btn-secondary" onclick="filterParams('lock')">Lock &amp; Power</button>
+              <button type="button" id="flt-cable" class="btn btn-secondary" onclick="filterParams('cable')">Cable &amp; Bus</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Measured in Real Time</th>
+                  <th>Stored / Exported (.ebbx, JSONL &amp; PDF Report)</th>
+                </tr>
+              </thead>
+              <tbody id="param-table-body">
+                <tr data-cat="wiegand">
+                  <td><strong>Wiegand</strong></td>
+                  <td>Bit count (26/34/37-bit MVP), decoded Facility Code (FC) &amp; Card Number (CN), even/odd parity (PASS/FAIL), pulse width (20–100 µs), inter-pulse gap, glitch count (&lt;20 µs), pull-up voltage (5V / 12V / 24V), idle state (HIGH/LOW/floating), D0/D1 swap detection</td>
+                  <td>Timestamped card reads, raw hex/dec frames, parity errors, detected line voltage &amp; polarity status</td>
+                </tr>
+                <tr data-cat="osdp">
+                  <td><strong>OSDP v2.2</strong></td>
+                  <td>Bus polarity (A/B normal/swapped), baud rate (9600–230400), PD address (0–126), vendor/model/FW/capabilities (ID/CAP), poll interval &amp; response latency, CRC-error rate (%), NAK error codes (decoded to plain text), Secure Channel state (default / custom SCBK)</td>
+                  <td>Full session summary, device identity, auto-diagnose verdict, error/retry counters, NAK event log</td>
+                </tr>
+                <tr data-cat="lock">
+                  <td><strong>Lock &amp; Power</strong></td>
+                  <td>V_reader &amp; V_lock (0–30V DC, digital PSU-sag alert: min V &amp; duration ms), lock relay state (dry / 0–30V AC/DC), relay hold duration (s), read → unlock latency (ms), REX/DPS cycle state</td>
+                  <td>Peak/minimum voltage during lock strike, sag warnings, full access-cycle timeline (read → grant → lock → DPS)</td>
+                </tr>
+                <tr data-cat="cable">
+                  <td><strong>Cable &amp; Bus Health</strong></td>
+                  <td>Continuity (PASS/FAIL), short-circuit check (any-to-any), loop resistance (Ω), OSDP termination check (120Ω OK / missing / double 60Ω)</td>
+                  <td>Wiring verification checklist (PASS/FAIL), measured bus resistance &amp; termination status</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Phase 1 vs Phase 2 Roadmap + Software Model -->
+        <div class="card-grid-2">
+          <div class="panel" style="display: grid; gap: var(--space-sm); align-content: start;">
+            <span class="status-chip chip-cyan">Phase 1 · MVP (2.5–3.5 Months)</span>
+            <h3 class="card-title">Turnkey Launch Feature Set</h3>
+            <ul class="prose" style="padding-left: var(--space-lg); margin: 0; display: grid; gap: var(--space-xs);">
+              <li><strong>Wiegand:</strong> Hi-Z monitor, auto-decode (26/34/37-bit), parity check, D0/D1 swap detect, reader emulation.</li>
+              <li><strong>OSDP v2.2:</strong> Sniffer, ACU &amp; PD emulation, auto-baud/addr scan, default SC probe, plain-text NAK decode.</li>
+              <li><strong>Lock &amp; PSU:</strong> Lock-sense buzzer, read → unlock latency, digital PSU-sag alert (min V / duration ms).</li>
+              <li><strong>Fleet &amp; Logging:</strong> Multi-Device Keychain + HMAC, 7-Day Encrypted <code>.ebbx</code> + AI-Ready JSONL, continuity, 120Ω check, PDF Install Report.</li>
+            </ul>
+          </div>
+
+          <div class="panel" style="display: grid; gap: var(--space-sm); align-content: start;">
+            <span class="status-chip chip-pass">Phase 2 · OTA Firmware / App v2</span>
+            <h3 class="card-title">Zero PCB or Enclosure Redesign</h3>
+            <ul class="prose" style="padding-left: var(--space-lg); margin: 0; display: grid; gap: var(--space-xs);">
+              <li><strong>Live Oscilloscope (Scope-View):</strong> Raw 100 kS/s D0/D1 &amp; V_reader / V_lock waveforms streamed via Wi-Fi for oscilloscope replay.</li>
+              <li><strong>Extended Protocol Pack:</strong> Custom Wiegand bit formats, custom SCBK key provisioning, multi-drop RS-485 collision detection.</li>
+              <li><strong>Field Add-Ons:</strong> Current clamp accessory and cable length / TDR fault-distance estimator.</li>
+              <li><strong>Update Economics:</strong> Core diagnostics free forever · Year 1 updates free · Year 2+ optional Pro Pass (~$19–$29/yr, 50/50 revenue split).</li>
+            </ul>
+          </div>
+        </div>
+
+
+        <!-- Hardware I/O & Port Specification Table -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="data-label">Hardware I/O &amp; Port Specification (16-Pin / 5-Block Pluggable TBs · 5.0 mm Pitch)</span>
+            <span class="mono-val" style="font-size: var(--label-size); color: var(--primary);">Model ACS FT-1.0 · 16-Pin Hybrid Layout</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Enclosure Edge</th>
+                  <th>Port Label</th>
+                  <th>Color / Type</th>
+                  <th>Pinout (Left → Right)</th>
+                  <th>Function / Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Top-Left (Wiegand)</strong></td>
+                  <td class="mono-val"><strong>WG</strong></td>
+                  <td>Green · 6-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">D0, D1, LED, BUZZ, GND, VDC</td>
+                  <td>Parallel Wiegand tap (<code>≥100 kΩ</code> Hi-Z) + Open-Drain TX emulation (<code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>) + <code>LED/BUZZ</code> read/control + <code>V_reader</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Top-Right (Controller / CP)</strong></td>
+                  <td class="mono-val"><strong>OSDP CP</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A1, B1, GND1</td>
+                  <td>Isolated RS-485 channel 1 (emulates PD to controller or bridges to <code>OSDP PD</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Left (Tester Power)</strong></td>
+                  <td class="mono-val"><strong>PWR</strong></td>
+                  <td>Orange · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">PWR+, PWR-</td>
+                  <td><code>5–48V DC</code> tester power input with surge &amp; reverse-polarity protection</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Center (Lock Sense)</strong></td>
+                  <td class="mono-val"><strong>LOCK</strong></td>
+                  <td>Yellow · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">LOCK+, LOCK-</td>
+                  <td>Isolated differential <code>0–30V AC/DC</code> Lock Sense (<code>V_lock</code>, <code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags &amp; <code>ACM8 PTC / FACP</code> drops; unplugs without dropping tester power</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Right (Reader / PD)</strong></td>
+                  <td class="mono-val"><strong>OSDP PD</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A2, B2, GND2</td>
+                  <td>Isolated RS-485 channel 2 (emulates ACU/CP to reader or bridges to <code>OSDP CP</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Right Edge (Clean Edge)</strong></td>
+                  <td class="mono-val"><strong>USB-C</strong></td>
+                  <td>Recessed USB Type-C</td>
+                  <td class="mono-val">USB-C (5V PWR / Data)</td>
+                  <td>Only port on right edge (no protruding TB); power bank 5V supply, FW update &amp; log export</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: COMPETITIVE LANDSCAPE (US MARKET) -->
+      <section id="competitive" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">04 · US Competitive Landscape</p>
+          <h2 class="section-title">Replaces $450+ of Fragmented Tools — Pays for Itself in One Truck Roll</h2>
+          <p class="prose">
+            Positioned directly against Cypress pricing at JMAC and AllDataResource. One avoided US service truck roll saves <strong>$150–$250+</strong>. At <strong>$189 Street</strong> (below the $200 corporate-card approval threshold), the ENFORCER Field Tester pays for itself on its very first intermittent-fault job — while costing far less than Cypress's laptop-tethered reader wedge.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature / US Pricing</th>
+                <th>Cypress OTT-2100</th>
+                <th>Cypress WDG-6112</th>
+                <th class="highlight-head">ENFORCER Field Tester</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>US Street / MSRP</strong></td>
+                <td class="mono-val">$152</td>
+                <td class="mono-val">$303 – $391</td>
+                <td class="highlight-col mono-val" style="color: var(--primary); font-weight: 600;">$189 Street / $249 MSRP</td>
+              </tr>
+              <tr>
+                <td><strong>Form Factor</strong></td>
+                <td>Basic handheld</td>
+                <td>USB (laptop required)</td>
+                <td class="highlight-col"><strong>BLE box + Fleet iOS/Android App</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Wiegand Monitor &amp; TX</strong></td>
+                <td>No</td>
+                <td>Read-only (PC)</td>
+                <td class="highlight-col" style="color: var(--tertiary);"><strong>Yes (Monitor + Emulator + Swap)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>OSDP ACU/PD + Wizard</strong></td>
+                <td>COMSET only</td>
+                <td>Read-only (PC)</td>
+                <td class="highlight-col" style="color: var(--tertiary);"><strong>Yes (Full Auto-Diagnose)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lock / PSU-Sag / 120Ω</strong></td>
+                <td>No</td>
+                <td>No</td>
+                <td class="highlight-col" style="color: var(--tertiary);"><strong>Yes (Buzzer + Voltage Alert)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Multi-Device Fleet App</strong></td>
+                <td>No</td>
+                <td>No</td>
+                <td class="highlight-col" style="color: var(--tertiary);"><strong>Yes (Per-Device Keychain + HMAC)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Encrypted 7-Day Logger</strong></td>
+                <td>No</td>
+                <td>No</td>
+                <td class="highlight-col" style="color: var(--tertiary);"><strong>Yes (.ebbx + AI-Ready JSONL)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5: UNIT ECONOMICS & INTERACTIVE ROI SIMULATOR -->
+      <section id="economics" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">05 · US Two-Tier Channel Economics &amp; Financial Scenarios</p>
+          <h2 class="section-title">62% Wholesale Gross Margin — Self-Funding Under 240 Units</h2>
+          <p class="prose">
+            Engineered specifically for US two-tier distribution (ADI, Wesco, JMAC, Alarmax). Based on a 500–1,000 unit pilot run manufactured in Taiwan, SECO-LARM captures <strong>+$93 gross profit per unit (62% margin)</strong> at $150 wholesale — while distributors earn $39 (~21%) at $189 Street, with ~24% MSRP headroom up to $249 for reader bundles and promotions.
+          </p>
+        </div>
+
+        <!-- Visual Value Chain Stack -->
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="data-label">US Two-Tier Value Chain Breakdown ($0 → $249 MSRP)</span>
+            <span class="mono-val" style="font-size: var(--label-size); color: var(--tertiary);">SECO-LARM Total Cost: $57 → Wholesale $150 (+$93 / 62%)</span>
+          </div>
+          <div class="chain-bar" role="img" aria-label="Value chain breakdown from $45 landed cost to $249 MSRP">
+            <div class="chain-seg seg-landed">
+              <strong>~$45</strong>
+              <span>Landed (TW→US)</span>
+            </div>
+            <div class="chain-seg seg-royalty">
+              <strong>$12</strong>
+              <span>Royalty*</span>
+            </div>
+            <div class="chain-seg seg-profit">
+              <strong>+$93 (62%)</strong>
+              <span>SECO-LARM GP</span>
+            </div>
+            <div class="chain-seg seg-dist">
+              <strong>+$39 (~21%)</strong>
+              <span>Dist. ($189 St)</span>
+            </div>
+            <div class="chain-seg seg-headroom">
+              <strong>+$60 (~24%)</strong>
+              <span>MSRP $249</span>
+            </div>
+          </div>
+          <p class="prose" style="font-size: var(--label-size);">
+            *During the first 2,500 units, the $12/unit royalty splits into <strong>$6 cash + $6 credited back toward the $15,000 NRE advance</strong>. Once 2,500 units are sold, NRE is 100% recouped and royalty steps down to <strong>$10/unit</strong> (or <strong>$8/unit</strong> above 5,000 units/yr).
+          </p>
+        </div>
+
+        <!-- Interactive Financial Model + Chart -->
+        <div class="econ-layout">
+          <div class="panel card-wrapper" style="display: grid; gap: var(--space-lg);">
+            <div>
+              <p class="data-label">Interactive Partner Model</p>
+              <h3 class="card-title">Volume, Margin &amp; NRE Recoupment Simulator</h3>
+            </div>
+
+            <div>
+              <p class="data-label" style="margin-bottom: var(--space-xs);">Volume Scenarios</p>
+              <div class="bench-controls" role="group" aria-label="Annual volume presets">
+                <button type="button" id="preset-500" class="btn btn-secondary" onclick="applyVolumePreset(500)">500 (Pilot)</button>
+                <button type="button" id="preset-2000" class="btn btn-primary" onclick="applyVolumePreset(2000)">2,000 (Catalog)</button>
+                <button type="button" id="preset-5000" class="btn btn-secondary" onclick="applyVolumePreset(5000)">5,000 (Bundles)</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="input-volume">Annual Sales Volume (Units / Year)</label>
+              <div class="dual-input-row">
+                <input type="range" id="slider-volume" min="250" max="6000" step="50" value="2000" oninput="syncVolumeFromSlider(this.value)">
+                <input type="number" id="input-volume" min="250" max="10000" step="50" value="2000" oninput="syncVolumeFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="select-landed">Taiwan Landed Cost Assumption</label>
+              <select id="select-landed" onchange="updateFinancialModel()">
+                <option value="45" selected>~$45 / unit — Pilot Baseline (500–1,000 run · 62% margin)</option>
+                <option value="35">~$35 / unit — Scale Compression (2,000+ run · ~69% margin)</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label for="select-renewal">Year 2+ Optional Pro Pass ($24/yr · 50/50 Split)</label>
+              <select id="select-renewal" onchange="updateFinancialModel()">
+                <option value="0.30">30% Renewal Rate (Conservative)</option>
+                <option value="0.35" selected>35% Renewal Rate (Mid-Case)</option>
+                <option value="0.40">40% Renewal Rate (Catalog Active)</option>
+              </select>
+            </div>
+
+            <!-- Live Computed Outputs -->
+            <div class="telemetry-grid">
+              <div class="telemetry-cell">
+                <span class="data-label">SECO-LARM Revenue</span>
+                <span class="telemetry-val" id="out-rev" style="color: var(--primary);">$300,000</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="data-label">NRE Recouped (of $15k)</span>
+                <span class="telemetry-val" id="out-nre">$12,000</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="data-label">Net Cash Profit*</span>
+                <span class="telemetry-val" id="out-profit" style="color: var(--tertiary);">$176,000</span>
+              </div>
+              <div class="telemetry-cell">
+                <span class="data-label">Yr 2+ Recurring (Gross / 50% Share)</span>
+                <span class="telemetry-val" id="out-recurring">$16,800 / $8,400</span>
+              </div>
+            </div>
+            <p class="prose" style="font-size: var(--label-size);" id="out-footnote">
+              *After $7,000 FCC Part 15 certification and $6/unit cash royalty during recoupment (+$3,000 remaining NRE credit at 2,000 units).
+            </p>
+          </div>
+
+          <div class="panel" style="display: grid; gap: var(--space-md);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+              <div>
+                <p class="data-label">Cumulative Cash Flow &amp; NRE Payback Curve</p>
+                <h3 class="card-title">Break-Even at ~237 Units · Full Recoupment at 2,500</h3>
+              </div>
+              <span class="status-chip chip-pass">2.5–3.5 MO TO PILOT</span>
+            </div>
+            <div class="chart-shell">
+              <canvas id="roi-chart" aria-label="Cumulative SECO-LARM net cash profit and NRE recoupment chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Scenario Table (Slide 11 Exact Numbers) -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Annual Volume Tier</th>
+                <th class="num-col">SECO-LARM Revenue</th>
+                <th class="num-col">NRE Recouped ($6/unit)</th>
+                <th class="num-col">Net Cash Profit (after FCC &amp; cash royalty)</th>
+                <th class="num-col">Yr 2+ Pro Pass Pool (30–40% @ $24/yr)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>500 units</strong> <span style="color: var(--on-surface-variant);">(niche add-on SKU)</span></td>
+                <td class="num-col">$75,000</td>
+                <td class="num-col">$3,000</td>
+                <td class="num-col" style="color: var(--tertiary);"><strong>$27,500</strong> (+$12k remaining credit)</td>
+                <td class="num-col">~$3,600 – $4,800 / yr</td>
+              </tr>
+              <tr>
+                <td><strong>2,000 units</strong> <span style="color: var(--on-surface-variant);">(catalog standard)</span></td>
+                <td class="num-col">$300,000</td>
+                <td class="num-col">$12,000</td>
+                <td class="num-col" style="color: var(--tertiary);"><strong>$176,000</strong> (+$3k remaining credit)</td>
+                <td class="num-col">~$14,400 – $19,200 / yr</td>
+              </tr>
+              <tr class="highlight-col">
+                <td><strong>5,000 units</strong> <span style="color: var(--on-surface-variant);">(bundles + US/EU)</span></td>
+                <td class="num-col">$750,000</td>
+                <td class="num-col" style="color: var(--primary);"><strong>$15,000 (100%)</strong></td>
+                <td class="num-col" style="color: var(--tertiary);"><strong>$458,000+</strong> (full advance recovered)</td>
+                <td class="num-col" style="color: var(--primary);"><strong>~$36,000 – $48,000 / yr</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PARTNERSHIP STRUCTURE & NEXT STEPS -->
+      <section id="partnership" class="section-block reveal">
+        <div class="section-head">
+          <p class="data-label">06 · Partnership Terms &amp; Taiwan DFM Transfer</p>
+          <h2 class="section-title">Shared-Risk Hybrid Model — Built for Long-Term Win-Win</h2>
+          <p class="prose">
+            SECO-LARM's entire $15,000 development advance is 100% recouped within the first 2,500 units, backed by a 62% wholesale gross margin and Taiwan manufacturing under the ENFORCER brand.
+          </p>
+        </div>
+
+        <!-- 3 NRE Milestones -->
+        <div class="milestone-grid">
+          <article class="panel milestone-card">
+            <span class="data-label" style="color: var(--primary);">Milestone 1 · $5,000</span>
+            <h3 class="card-title">Schematic, PCB &amp; Bench Prototype</h3>
+            <p class="prose">Working hardware bench unit validating 5–48V AC/DC front-end protection, isolated RS-485, Wiegand Hi-Z/TX, and BLE radio link.</p>
+          </article>
+          <article class="panel milestone-card">
+            <span class="data-label" style="color: var(--primary);">Milestone 2 · $5,000</span>
+            <h3 class="card-title">MVP Firmware, Fleet App &amp; .ebbx Logger</h3>
+            <p class="prose">Full 15-second Auto-Diagnose Wizard, iOS/Android Multi-Device Keychain + HMAC app, PDF Install Report, and encrypted 7-day Black Box logger.</p>
+          </article>
+          <article class="panel milestone-card">
+            <span class="data-label" style="color: var(--primary);">Milestone 3 · $5,000</span>
+            <h3 class="card-title">Factory Pack &amp; Taiwan DFM Transfer</h3>
+            <p class="prose">Complete Gerbers, BOM, enclosure tooling spec, automated production test-jig specification, and Taiwan manufacturing handoff.</p>
+          </article>
+        </div>
+
+        <!-- Commercial Terms & Next Steps Split -->
+        <div class="card-grid-2">
+          <div class="panel" style="display: grid; gap: var(--space-sm); align-content: start;">
+            <p class="data-label">Hybrid Royalty &amp; Governance Terms</p>
+            <h3 class="card-title">Aligned Incentives Through Sell-Through</h3>
+            <ul class="prose" style="padding-left: var(--space-lg); margin: 0; display: grid; gap: var(--space-xs);">
+              <li><strong>Hybrid Recoupment (1–2,500 units):</strong> $6/unit credited back toward the $15k NRE advance + $6/unit cash royalty on sales.</li>
+              <li><strong>Post-Recoupment (2,501+ units):</strong> Steps down to <strong>$10/unit</strong> (and drops further to <strong>$8/unit</strong> above 5,000 units/yr).</li>
+              <li><strong>Year 2+ Pro Pass:</strong> Year 1 updates included free; optional $19–$29/yr pass in Year 2+ split <strong>50/50</strong> to fund ongoing firmware/app R&amp;D without new NRE.</li>
+              <li><strong>Manufacturing &amp; Exclusivity:</strong> Produced in <strong>Taiwan</strong> under the ENFORCER brand; optional 12–24 month exclusivity with a 1,000 unit/yr minimum commitment.</li>
+            </ul>
+          </div>
+
+          <div class="panel" style="display: grid; gap: var(--space-md); align-content: start;">
+            <div>
+              <p class="data-label">Execution Path</p>
+              <h3 class="card-title">Three Steps to Taiwan Pilot Production</h3>
+            </div>
+            <div style="display: grid; gap: var(--space-sm);">
+              <div class="panel-recessed" style="display: grid; gap: var(--space-xs);">
+                <span class="data-label" style="color: var(--primary);">Step 01 · Alignment</span>
+                <strong>15-Minute Alignment Call</strong>
+                <span class="prose">Confirm the $249 MSRP / $189 Street corridor, $15k hybrid NRE terms, and Year 2+ update split.</span>
+              </div>
+              <div class="panel-recessed" style="display: grid; gap: var(--space-xs);">
+                <span class="data-label" style="color: var(--primary);">Step 02 · Hardware Validation</span>
+                <strong>Working Prototype Bench Demo</strong>
+                <span class="prose">Ship a bench unit (5–48V + Wiegand/OSDP + BLE + Encrypted <code>.ebbx</code> Logger) for testing on live ENFORCER readers.</span>
+              </div>
+              <div class="panel-recessed" style="display: grid; gap: var(--space-xs);">
+                <span class="data-label" style="color: var(--tertiary);">Step 03 · Production Launch</span>
+                <strong>Kickoff &amp; Taiwan DFM (2.5–3.5 Months)</strong>
+                <span class="prose">Execute Milestone 1–3 delivery and pilot manufacturing readiness for ADI, Wesco, JMAC, and Alarmax rollout.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Hardware I/O & Port Specification Table -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="data-label">Hardware I/O &amp; Port Specification (16-Pin / 5-Block Pluggable TBs · 5.0 mm Pitch)</span>
+            <span class="mono-val" style="font-size: var(--label-size); color: var(--primary);">Model ACS FT-1.0 · 16-Pin Hybrid Layout</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Enclosure Edge</th>
+                  <th>Port Label</th>
+                  <th>Color / Type</th>
+                  <th>Pinout (Left → Right)</th>
+                  <th>Function / Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Top-Left (Wiegand)</strong></td>
+                  <td class="mono-val"><strong>WG</strong></td>
+                  <td>Green · 6-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">D0, D1, LED, BUZZ, GND, VDC</td>
+                  <td>Parallel Wiegand tap (<code>≥100 kΩ</code> Hi-Z) + Open-Drain TX emulation (<code>TX Swap D0↔D1</code> &amp; <code>Auto-Invert</code>) + <code>LED/BUZZ</code> read/control + <code>V_reader</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Top-Right (Controller / CP)</strong></td>
+                  <td class="mono-val"><strong>OSDP CP</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A1, B1, GND1</td>
+                  <td>Isolated RS-485 channel 1 (emulates PD to controller or bridges to <code>OSDP PD</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Left (Tester Power)</strong></td>
+                  <td class="mono-val"><strong>PWR</strong></td>
+                  <td>Orange · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">PWR+, PWR-</td>
+                  <td><code>5–48V DC</code> tester power input with surge &amp; reverse-polarity protection</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Center (Lock Sense)</strong></td>
+                  <td class="mono-val"><strong>LOCK</strong></td>
+                  <td>Yellow · 2-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">LOCK+, LOCK-</td>
+                  <td>Isolated differential <code>0–30V AC/DC</code> Lock Sense (<code>V_lock</code>, <code>12/24VDC</code> &amp; <code>24VAC 60Hz</code> RMS); captures strike sags &amp; <code>ACM8 PTC / FACP</code> drops; unplugs without dropping tester power</td>
+                </tr>
+                <tr>
+                  <td><strong>Bottom-Right (Reader / PD)</strong></td>
+                  <td class="mono-val"><strong>OSDP PD</strong></td>
+                  <td>Black · 3-pin pluggable TB (5.0 mm)</td>
+                  <td class="mono-val">A2, B2, GND2</td>
+                  <td>Isolated RS-485 channel 2 (emulates ACU/CP to reader or bridges to <code>OSDP CP</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Right Edge (Clean Edge)</strong></td>
+                  <td class="mono-val"><strong>USB-C</strong></td>
+                  <td>Recessed USB Type-C</td>
+                  <td class="mono-val">USB-C (5V PWR / Data)</td>
+                  <td>Only port on right edge (no protruding TB); power bank 5V supply, FW update &amp; log export</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>ENFORCER Field Tester · US Market &amp; Taiwan OEM Partner Dossier</span>
+        <span>Source Basis: SECO-LARM 12-Slide Executive Deck (Updated Slides 1, 9–12 &amp; Reference Slides 2–8, Dec 2026)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      osdp: {
+        chipText: `PASS · OSDP SECURE`,
+        chipClass: `chip-pass`,
+        buzzer: `BUZZER: 1× SHORT CHIRP (PASS)`,
+        leds: [
+          { id: `led-pwr`, cls: `led-pass`, txtId: `led-pwr-txt`, txt: `12.4V OK` },
+          { id: `led-data`, cls: `led-cyan`, txtId: `led-data-txt`, txt: `115.2k SC` },
+          { id: `led-lock`, cls: `led-pass`, txtId: `led-lock-txt`, txt: `120Ω OK` }
+        ],
+        telemetry: [
+          { k: `Protocol / Mode`, v: `OSDP v2.2 · PD #01` },
+          { k: `Timing / Signal`, v: `115,200 bps · 0.0% CRC` },
+          { k: `Power / Lock Rail`, v: `12.4V → 12.1V (140 ms)` },
+          { k: `Bus Termination`, v: `119.4 Ω (Terminated)` }
+        ],
+        traceNote: `Stable 12V rail · Zero drop`,
+        traceColor: `--tertiary`,
+        path: `M 38 22 L 130 22 L 142 26 L 165 25 L 176 22 L 414 22`,
+        log: `{"ts":"2026-12-20T14:22:08Z","mode":"OSDP_AUTO","pd_addr":1,"baud":115200,"sc_state":"DEFAULT_SCBK_OK","crc_err_pct":0.0,"term_ohm":119.4,"v_lock_min":12.1,"verdict":"PASS_CERTIFIED_PDF_READY"}`
+      },
+      wiegand: {
+        chipText: `FAULT · WIRING + 120Ω`,
+        chipClass: `chip-fail`,
+        buzzer: `BUZZER: 3× FAST BEEPS (FAULT)`,
+        leds: [
+          { id: `led-pwr`, cls: `led-pass`, txtId: `led-pwr-txt`, txt: `12.1V OK` },
+          { id: `led-data`, cls: `led-fail`, txtId: `led-data-txt`, txt: `D0/D1 SWAP` },
+          { id: `led-lock`, cls: `led-warn`, txtId: `led-lock-txt`, txt: `NO 120Ω` }
+        ],
+        telemetry: [
+          { k: `Protocol / Mode`, v: `Wiegand 26-bit · H10301` },
+          { k: `Polarity / Parity`, v: `D0/D1 SWAPPED · Parity FAIL` },
+          { k: `Pull-Up / Pulse`, v: `5.0V · 48 µs width` },
+          { k: `Bus Termination`, v: `OPEN (>1.2 kΩ Missing)` }
+        ],
+        traceNote: `Inverted D0/D1 polarity + open RS-485 bus`,
+        traceColor: `--error`,
+        path: `M 38 24 L 90 24 L 96 50 L 114 24 L 180 24 L 186 52 L 204 24 L 414 24`,
+        log: `{"ts":"2026-12-20T14:24:11Z","mode":"WIEGAND_MON","bits":26,"fc":114,"cn":40918,"d0_d1_swapped":true,"parity":"FAIL","pullup_v":5.0,"rs485_term":"MISSING_120_OHM","action":"SWAP_GREEN_WHITE_ADD_TERMINATOR"}`
+      },
+      sag: {
+        chipText: `WARN · PSU SAG 9.4V`,
+        chipClass: `chip-warn`,
+        buzzer: `BUZZER: 2× LONG TONE (SAG)`,
+        leds: [
+          { id: `led-pwr`, cls: `led-warn`, txtId: `led-pwr-txt`, txt: `9.4V SAG` },
+          { id: `led-data`, cls: `led-cyan`, txtId: `led-data-txt`, txt: `OSDP NAK` },
+          { id: `led-lock`, cls: `led-fail`, txtId: `led-lock-txt`, txt: `BROWN-OUT` }
+        ],
+        telemetry: [
+          { k: `Read → Unlock`, v: `84 ms latency · 3.0s hold` },
+          { k: `Min V_lock Sag`, v: `9.4V for 210 ms (ALERT)` },
+          { k: `OSDP NAK Status`, v: `NAK 0x05 (Reader Reboot)` },
+          { k: `Cable Loop Ω`, v: `4.8 Ω (22AWG Long Run)` }
+        ],
+        traceNote: `Lock strike inrush drops rail to 9.4V for 210 ms`,
+        traceColor: `--data-3`,
+        path: `M 38 22 L 138 22 L 152 64 L 228 60 L 248 25 L 414 22`,
+        log: `{"ts":"2026-12-20T14:26:40Z","mode":"LOCK_PSU_WATCH","v_idle":12.3,"v_min_sag":9.4,"sag_ms":210,"read_to_unlock_ms":84,"osdp_nak":"0x05_DEVICE_RESET","verdict":"PSU_UNDERSIZED_OR_SHARED_LOCK_RAIL"}`
+      },
+      ebbx: {
+        chipText: `LOG · 7-DAY .EBBX`,
+        chipClass: `chip-cyan`,
+        buzzer: `BUZZER: SILENT LOGGER MODE`,
+        leds: [
+          { id: `led-pwr`, cls: `led-pass`, txtId: `led-pwr-txt`, txt: `24V AC OK` },
+          { id: `led-data`, cls: `led-cyan`, txtId: `led-data-txt`, txt: `HMAC SYNC` },
+          { id: `led-lock`, cls: `led-pass`, txtId: `led-lock-txt`, txt: `.EBBX 7D` }
+        ],
+        telemetry: [
+          { k: `Archive Window`, v: `168 hrs · 14,820 frames` },
+          { k: `Fleet Auth`, v: `Keychain + HMAC-SHA256` },
+          { k: `CRC Fault Spikes`, v: `3 bursts (02:14–02:19 AM)` },
+          { k: `Export Bundle`, v: `door04.ebbx + JSONL` }
+        ],
+        traceNote: `Encrypted 7-day capture isolates 02:14 AM EMI burst`,
+        traceColor: `--primary`,
+        path: `M 38 24 L 210 24 L 220 44 L 230 20 L 240 48 L 252 24 L 414 24`,
+        log: `{"archive":"door04_west.ebbx","encrypted":"AES-256-GCM","hmac_verified":true,"days_logged":7,"anomalies":[{"window":"02:14-02:19","crc_err_pct":18.4,"cause":"HVAC_EMI_OR_LOOSE_SHIELD"}],"ai_ready_jsonl":true}`
+      }
+    };
+
+    let roiChartInstance = null;
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function selectScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+
+      const btns = {
+        osdp: document.getElementById(`btn-scen-osdp`),
+        wiegand: document.getElementById(`btn-scen-wiegand`),
+        sag: document.getElementById(`btn-scen-sag`),
+        ebbx: document.getElementById(`btn-scen-ebbx`)
+      };
+      Object.keys(btns).forEach(function (k) {
+        const b = btns[k];
+        if (!b) return;
+        b.className = k === key ? `btn btn-primary` : `btn btn-secondary`;
+      });
+
+      const chip = document.getElementById(`sim-verdict-chip`);
+      if (chip) {
+        chip.textContent = sc.chipText;
+        chip.className = `status-chip ` + sc.chipClass;
+      }
+
+      const buzz = document.getElementById(`sim-buzzer`);
+      if (buzz) buzz.textContent = sc.buzzer;
+
+      sc.leds.forEach(function (l) {
+        const bulb = document.getElementById(l.id);
+        const txt = document.getElementById(l.txtId);
+        if (bulb) bulb.className = `led-bulb ` + l.cls;
+        if (txt) txt.textContent = l.txt;
+      });
+
+      sc.telemetry.forEach(function (t, idx) {
+        const kEl = document.getElementById(`tel-k` + (idx + 1));
+        const vEl = document.getElementById(`tel-v` + (idx + 1));
+        if (kEl) kEl.textContent = t.k;
+        if (vEl) vEl.textContent = t.v;
+      });
+
+      const tNote = document.getElementById(`sim-trace-note`);
+      if (tNote) {
+        tNote.textContent = sc.traceNote;
+        tNote.style.color = `var(` + sc.traceColor + `)`;
+      }
+
+      const wf = document.getElementById(`sim-waveform-path`);
+      if (wf) {
+        wf.setAttribute(`d`, sc.path);
+        wf.setAttribute(`stroke`, `var(` + sc.traceColor + `)`);
+      }
+
+      const logEl = document.getElementById(`sim-log`);
+      if (logEl) logEl.textContent = sc.log;
+    }
+
+    function filterParams(cat) {
+      const btnIds = [`all`, `wiegand`, `osdp`, `lock`, `cable`];
+      btnIds.forEach(function (id) {
+        const b = document.getElementById(`flt-` + id);
+        if (!b) return;
+        b.className = id === cat ? `btn btn-primary` : `btn btn-secondary`;
+      });
+      const rows = document.querySelectorAll(`#param-table-body tr`);
+      rows.forEach(function (row) {
+        const rowCat = row.getAttribute(`data-cat`);
+        row.style.display = (cat === `all` || rowCat === cat) ? `` : `none`;
+      });
+    }
+
+    function formatUSD(num) {
+      const sign = num < 0 ? `-` : ``;
+      return sign + `$` + Math.round(Math.abs(num)).toLocaleString(`en-US`);
+    }
+
+    function computeCumulativeNetCash(units, landedCost) {
+      const wholesale = 150;
+      const fccCost = 7000;
+      const u1 = Math.min(units, 2500);
+      const u2 = Math.max(0, Math.min(units, 5000) - 2500);
+      const u3 = Math.max(0, units - 5000);
+      // During recoupment (first 2,500 units): $6 cash royalty + $6 credited to NRE.
+      // Plus $15,000 upfront NRE cash outlay covered in net cash basis:
+      // Actually let's match Slide 11 exact table formula:
+      // Wait: check Slide 11 table:
+      // 500 units: Rev $75,000; NRE Recouped $3,000; Net Cash Profit $27,500 (+$12k remaining credit)
+      // Check math: 500 * ($150 - $45 - $6 cash royalty) = 500 * $99 = $49,500. Minus $15,000 upfront NRE - $7,000 FCC = $27,500!
+      // Check 2,000 units: 2000 * ($150 - $45 - $6) = 2000 * $99 = $198,000. Minus $15,000 - $7,000 = $176,000! Exact match!
+      // Check 5,000 units: 2500 * $99 ($247,500) + 2500 * ($150 - $45 - $10) = 2500 * $95 ($237,500) -> $485,000. Minus $15,000 - $7,000 = $463,000 (Slide 11 says $458,000+ conservative).
+      const gp1 = u1 * (wholesale - landedCost - 6);
+      const gp2 = u2 * (wholesale - landedCost - 10);
+      const gp3 = u3 * (wholesale - landedCost - 8);
+      return gp1 + gp2 + gp3 - 15000 - fccCost;
+    }
+
+    function applyVolumePreset(vol) {
+      const slider = document.getElementById(`slider-volume`);
+      const num = document.getElementById(`input-volume`);
+      if (slider) slider.value = vol;
+      if (num) num.value = vol;
+      updatePresetButtons(vol);
+      updateFinancialModel();
+    }
+
+    function updatePresetButtons(vol) {
+      const v = Number(vol);
+      [500, 2000, 5000].forEach(function (p) {
+        const b = document.getElementById(`preset-` + p);
+        if (!b) return;
+        b.className = v === p ? `btn btn-primary` : `btn btn-secondary`;
+      });
+    }
+
+    function syncVolumeFromSlider(val) {
+      const num = document.getElementById(`input-volume`);
+      if (num) num.value = val;
+      updatePresetButtons(val);
+      updateFinancialModel();
+    }
+
+    function syncVolumeFromNumber(val) {
+      const clamped = Math.max(250, Math.min(10000, Number(val) || 250));
+      const slider = document.getElementById(`slider-volume`);
+      if (slider) slider.value = Math.min(6000, clamped);
+      updatePresetButtons(clamped);
+      updateFinancialModel();
+    }
+
+    function updateFinancialModel() {
+      const numEl = document.getElementById(`input-volume`);
+      const landedEl = document.getElementById(`select-landed`);
+      const renewEl = document.getElementById(`select-renewal`);
+      if (!numEl || !landedEl || !renewEl) return;
+
+      const units = Math.max(250, Math.min(10000, Number(numEl.value) || 2000));
+      const landed = Number(landedEl.value) || 45;
+      const renewRate = Number(renewEl.value) || 0.35;
+
+      const revenue = units * 150;
+      const nreRecouped = Math.min(15000, units * 6);
+      const remainingCredit = Math.max(0, 15000 - nreRecouped);
+      const netProfit = computeCumulativeNetCash(units, landed);
+      const recurringPool = units * renewRate * 24;
+      const secolarmRecurring = recurringPool * 0.5;
+
+      const revOut = document.getElementById(`out-rev`);
+      const nreOut = document.getElementById(`out-nre`);
+      const profOut = document.getElementById(`out-profit`);
+      const recOut = document.getElementById(`out-recurring`);
+      const footOut = document.getElementById(`out-footnote`);
+
+      if (revOut) revOut.textContent = formatUSD(revenue);
+      if (nreOut) nreOut.textContent = remainingCredit === 0 ? `$15,000 (100%)` : formatUSD(nreRecouped);
+      if (profOut) profOut.textContent = formatUSD(netProfit);
+      if (recOut) recOut.textContent = formatUSD(recurringPool) + ` / ` + formatUSD(secolarmRecurring);
+      if (footOut) {
+        const creditNote = remainingCredit > 0
+          ? ` (+` + formatUSD(remainingCredit) + ` remaining NRE credit)`
+          : ` (full $15,000 NRE advance 100% recouped; royalty steps down)`;
+        footOut.textContent = `*After $15,000 upfront NRE, $7,000 FCC Part 15, and cash royalties at $` + landed + `/unit landed cost` + creditNote + `.`;
+      }
+
+      renderRoiChart(units, landed);
+    }
+
+    function renderRoiChart(selectedUnits, landedCost) {
+      const canvas = document.getElementById(`roi-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const volumes = [0, 237, 500, 1000, 1500, 2000, 2500, 3500, 5000, 6000];
+      const profitSeries = volumes.map(function (u) {
+        return computeCumulativeNetCash(u, landedCost);
+      });
+      const nreSeries = volumes.map(function (u) {
+        return Math.min(15000, u * 6);
+      });
+
+      const cyan = getToken(`--data-1`) || `#63c7d6`;
+      const sage = getToken(`--data-2`) || `#87d69b`;
+      const gridColor = getToken(`--outline-variant`) || `#213138`;
+      const labelColor = getToken(`--on-surface-variant`) || `#94a8b0`;
+      const bgTooltip = getToken(`--surface-container-high`) || `#1c2a30`;
+      const textTooltip = getToken(`--on-surface`) || `#edf3f5`;
+
+      if (roiChartInstance) {
+        roiChartInstance.data.datasets[0].data = profitSeries;
+        roiChartInstance.data.datasets[1].data = nreSeries;
+        roiChartInstance.update();
+        return;
+      }
+
+      roiChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: volumes.map(function (v) { return v.toLocaleString(`en-US`) + ` u`; }),
+          datasets: [
+            {
+              label: `SECO-LARM Net Cash Profit ($)`,
+              data: profitSeries,
+              borderColor: sage,
+              backgroundColor: colorWithAlpha(sage, 0.14),
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.2,
+              pointRadius: 3
+            },
+            {
+              label: `NRE Advance Recouped ($15k cap)`,
+              data: nreSeries,
+              borderColor: cyan,
+              backgroundColor: `transparent`,
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.1,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: {
+              labels: {
+                color: textTooltip,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: bgTooltip,
+              titleColor: textTooltip,
+              bodyColor: textTooltip,
+              borderColor: gridColor,
+              borderWidth: 1,
+              callbacks: {
+                label: function (ctx) {
+                  return ctx.dataset.label + `: ` + formatUSD(ctx.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor },
+              ticks: {
+                color: labelColor,
+                font: { family: `'Geist Mono', monospace`, size: 11 }
+              }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: labelColor,
+                font: { family: `'Geist Mono', monospace`, size: 11 },
+                callback: function (val) {
+                  return `$` + (val / 1000).toFixed(0) + `k`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function colorWithAlpha(hex, alpha) {
+      const clean = hex.replace(`#`, ``);
+      if (clean.length !== 6) return hex;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(` + r + `, ` + g + `, ` + b + `, ` + alpha + `)`;
+    }
+
+    function initRevealObserver() {
+      const els = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function (el) { obs.observe(el); });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      if (typeof lucide !== `undefined`) {
+        lucide.createIcons();
+      }
+      selectScenario(`osdp`);
+      updateFinancialModel();
+      initRevealObserver();
+    });
+  </script>
+</body>
+</html>
